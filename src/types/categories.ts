@@ -3,6 +3,7 @@ export interface Categories {
   name: string;
   abbreviation: string;
   quantity: number;
+  createdAt: Date;
 }
 
 export type CategoryFormData = Omit<Categories, 'id'>;

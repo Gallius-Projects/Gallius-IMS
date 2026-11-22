@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Eye, EyeOff, Lock, Mail, ArrowRight, Shield, Loader2, User } from 'lucide-react';
+import axiosInstance from '../../../utils/axiosInstance';
+import { Eye, EyeOff, Lock, Loader2, User } from 'lucide-react';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { Sun, Moon } from 'lucide-react';
 import '../../../App.css';
@@ -20,6 +21,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
     setError('');
 
     if (!username || !password) {
@@ -27,15 +29,24 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       return;
     }
 
-    setLoading(true);
-    // Simulate network delay
-    await new Promise((res) => setTimeout(res, 900));
+    try {
+      const response = await axiosInstance.post('/auth/login', {
+        username,
+        password,
+      });
 
-    if (username === 'gams-admin' && password === 'admin123') {
-      onLogin();
-      navigate('/dashboard');
-    } else {
-      setError('Invalid credentials. Use gams-admin / admin123');
+      if (response.data.valid) {
+        // Save token and user details
+        localStorage.setItem('auth_token', response.data.accessToken);
+        localStorage.setItem('user_info', JSON.stringify(response.data.userData));
+
+        onLogin();
+        navigate('/dashboard');
+      }
+    } catch (err) {
+      setError(err.message || 'Login failed. Please verify credentials.');
+      setLoading(false);
+    } finally {
       setLoading(false);
     }
   };
@@ -52,12 +63,10 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           className="z-50 w-[clamp(20px,10vw,30px)]"
         />
 
-        <h1 className="overflow-hidden font-[Poppins] text-[10px] font-bold whitespace-nowrap text-slate-900 dark:text-white">
+        <h1 className="font-Poppins overflow-hidden text-[10px] font-bold whitespace-nowrap text-slate-900 dark:text-white">
           Gallius Shared Services, OPC
         </h1>
       </div>
-
-      <div className="">s</div>
 
       {/* Customized clip-path design */}
       <div className="absolute h-full w-full bg-gray-100/80 [clip-path:none] 2xl:[clip-path:polygon(0_0,45%_0,50%_100%,0_100%)] dark:bg-gray-300/10" />
@@ -87,15 +96,15 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
             <div className="unfolding-animation flex flex-col">
               <div className="unfolding-animation">
-                {/* <h1 className="max-sm:text-md w-fit [animation:reveal-text_1s_ease-in-out_1.2s_forwards] overflow-hidden pr-2 text-center font-[Montserrat] text-[clamp(2rem,2.5vw,2.5rem)] font-[var(--font-heading)] font-extrabold tracking-tight whitespace-nowrap text-slate-600 opacity-0 max-sm:w-full dark:text-white">
+                {/* <h1 className="max-sm:text-md w-fit [animation:reveal-text_1s_ease-in-out_1.2s_forwards] overflow-hidden pr-2 text-center font-Montserrat text-[clamp(2rem,2.5vw,2.5rem)] font-[var(--font-heading)] font-extrabold tracking-tight whitespace-nowrap text-slate-600 opacity-0 max-sm:w-full dark:text-white">
                   Gallius Inventory
                 </h1> */}
-                <h1 className="max-sm:text-md w-fit [animation:reveal-text_1s_ease-in-out_1.2s_forwards] overflow-hidden pr-2 text-center font-[Montserrat] text-[clamp(2rem,2.5vw,2.5rem)] font-[var(--font-heading)] font-extrabold tracking-tight whitespace-nowrap text-slate-600 opacity-0 max-sm:w-full dark:text-white">
+                <h1 className="max-sm:text-md font-Montserrat w-fit [animation:reveal-text_1s_ease-in-out_1.2s_forwards] overflow-hidden pr-2 text-center text-[clamp(2rem,2.5vw,2.5rem)] font-[var(--font-heading)] font-extrabold tracking-tight whitespace-nowrap text-slate-600 opacity-0 max-sm:w-full dark:text-white">
                   Gallius Inventory
                 </h1>
               </div>
               <div className="unfolding-animation">
-                <h1 className="max-sm:text-md w-fit [animation:reveal-text_1s_ease-in-out_1.5s_forwards] overflow-hidden pr-2 text-center font-[Montserrat] text-[clamp(2rem,2.5vw,2.5rem)] font-[var(--font-heading)] font-extrabold tracking-tight whitespace-nowrap text-slate-600 opacity-0 max-sm:w-full dark:text-white">
+                <h1 className="max-sm:text-md font-Montserrat w-fit [animation:reveal-text_1s_ease-in-out_1.5s_forwards] overflow-hidden pr-2 text-center text-[clamp(2rem,2.5vw,2.5rem)] font-[var(--font-heading)] font-extrabold tracking-tight whitespace-nowrap text-slate-600 opacity-0 max-sm:w-full dark:text-white">
                   Management System
                   <div className="blinking-animation absolute right-0 h-full w-0.5 bg-slate-900" />
                 </h1>
@@ -105,14 +114,14 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
           {/* Slogan */}
           <div>
-            <h1 className="animate-fade-in font-[Poppins] text-[clamp(1.5rem,2.5vw,2.5rem)] font-bold tracking-tight">
+            <h1 className="animate-fade-in font-Poppins text-[clamp(1.5rem,2.5vw,2.5rem)] font-bold tracking-tight">
               Empowering your Digital Future
             </h1>
           </div>
 
           {/* Description */}
           <div>
-            <h1 className="fade-in-animation font-[Poppins] text-2xl text-[clamp(15px,2vw,20px)]">
+            <h1 className="fade-in-animation font-Poppins text-2xl text-[clamp(15px,2vw,20px)]">
               Welcome to the Inventory Management System, sign in to manage products, monitor stock
               levels, and keep your inventory organized.
             </h1>

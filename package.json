@@ -12,9 +12,11 @@
   },
   "dependencies": {
     "@types/recharts": "^1.8.29",
+    "axios": "^1.21.1",
     "lucide-react": "^1.24.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "react-error-boundary": "^6.1.6",
     "react-router-dom": "^7.18.5",
     "recharts": "^3.10.1"
   },

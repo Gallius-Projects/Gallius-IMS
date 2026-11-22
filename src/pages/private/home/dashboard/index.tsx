@@ -16,10 +16,11 @@ import {
 } from 'recharts';
 import type { PieLabelRenderProps } from 'recharts';
 import { Package, Rocket, Archive, Gift, Trash2, TrendingUp } from 'lucide-react';
-import type { Asset, StatusFilter } from '../../../types/asset';
-import { STATUS_COLORS, STATUS_LIST } from '../../../types/asset';
-import { StatCard } from '../../../components/ui/StatCard';
-import { StatusBadge } from '../../../components/ui/Badge';
+import type { Asset, StatusFilter } from '../../../../types/asset';
+import { STATUS_COLORS, STATUS_LIST } from '../../../../types/asset';
+import { StatCard } from '../../../../components/ui/StatCard';
+import { StatusBadge } from '../../../../components/ui/Badge';
+import axiosInstance from '../../../../utils/axiosInstance';
 
 interface DashboardPageProps {
   assets: Asset[];
@@ -89,7 +90,7 @@ export function DashboardPage({ assets }: DashboardPageProps) {
 
   const filteredAssets = useMemo(
     () => (statusFilter === 'All' ? assets : assets.filter((a) => a.status === statusFilter)),
-    [assets, statusFilter],
+    [assets, statusFilter]
   );
 
   // Status counts
@@ -144,13 +145,21 @@ export function DashboardPage({ assets }: DashboardPageProps) {
       [...filteredAssets]
         .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
         .slice(0, 5),
-    [filteredAssets],
+    [filteredAssets]
   );
 
   const totalValue = useMemo(
     () => filteredAssets.reduce((sum, a) => sum + a.purchasePrice, 0),
-    [filteredAssets],
+    [filteredAssets]
   );
+
+  const check = async (e) => {
+    e.preventDefault();
+
+    const response = await axiosInstance.post('/auth/refresh');
+
+    console.log(response);
+  };
 
   return (
     <div className="space-y-6">
@@ -158,6 +167,9 @@ export function DashboardPage({ assets }: DashboardPageProps) {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="page-title">Dashboard</h1>
+          <button type="button" onClick={(e) => check(e)} className="cursor-pointer">
+            Push
+          </button>
           <p className="page-subtitle">
             Overview of {filteredAssets.length} asset{filteredAssets.length !== 1 ? 's' : ''}
             {statusFilter !== 'All' ? ` with status: ${statusFilter}` : ' across all statuses'}

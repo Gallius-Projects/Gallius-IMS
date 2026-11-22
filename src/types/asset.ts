@@ -5,18 +5,18 @@ export type AssetStatus = 'Spare' | 'Deployed' | 'Defective' | 'Donated' | 'Disp
 export type AssetCondition = 'Excellent' | 'Good' | 'Fair' | 'Poor' | 'Broken';
 
 // ─── Asset Category ──────────────────────────────────────────────────────────
-// export type AssetCategory =
-//   | 'Laptop'
-//   | 'Desktop'
-//   | 'Monitor'
-//   | 'Printer'
-//   | 'Server'
-//   | 'Networking'
-//   | 'Mobile'
-//   | 'Peripheral'
-//   | 'Software'
-//   | 'Furniture'
-//   | 'Other';
+export type AssetCategory =
+  | 'Laptop'
+  | 'Desktop'
+  | 'Monitor'
+  | 'Printer'
+  | 'Server'
+  | 'Networking'
+  | 'Mobile'
+  | 'Peripheral'
+  | 'Software'
+  | 'Furniture'
+  | 'Other';
 
 // ─── Transaction Action ───────────────────────────────────────────────────────
 export type TransactionAction =
@@ -90,18 +90,18 @@ export const CONDITION_BG: Record<AssetCondition, string> = {
   Broken: 'bg-slate-100 text-slate-700 dark:bg-slate-900/30 dark:text-slate-400',
 };
 
-// export const CATEGORY_LIST: AssetCategory[] = [
-//   'Laptop',
-//   'Desktop',
-//   'Monitor',
-//   'Printer',
-//   'Server',
-//   'Networking',
-//   'Mobile',
-//   'Peripheral',
-//   'Software',
-//   'Furniture',
-//   'Other',
-// ];
+export const CATEGORY_LIST: AssetCategory[] = [
+  'Laptop',
+  'Desktop',
+  'Monitor',
+  'Printer',
+  'Server',
+  'Networking',
+  'Mobile',
+  'Peripheral',
+  'Software',
+  'Furniture',
+  'Other',
+];
 export const STATUS_LIST: AssetStatus[] = ['Spare', 'Deployed', 'Defective', 'Donated', 'Disposed'];
 export const CONDITION_LIST: AssetCondition[] = ['Excellent', 'Good', 'Fair', 'Poor', 'Broken'];

@@ -4,7 +4,6 @@ import {
   PackageSearch,
   ArrowLeftRight,
   Settings,
-  Box,
   ChevronRight,
   LucideIdCard,
   LucideUser2,
@@ -19,6 +18,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useUserContext } from '../contexts/UserContext';
 
 const NAV_ITEMS = [
   {
@@ -58,14 +58,14 @@ const NAV_ITEMS = [
   },
   {
     label: 'Departments',
-    to: '/admin/departments',
+    to: '/libraries/departments',
     icon: LucideBuilding2,
     category: 'libraries',
     access: ['superadmin'],
   },
   {
     label: 'Categories',
-    to: '/admin/categories',
+    to: '/libraries/categories',
     icon: LucideTags,
     category: 'libraries',
     access: ['superadmin'],
@@ -127,6 +127,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
+  const { user } = useUserContext();
   const location = useLocation();
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
@@ -143,8 +144,8 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
 
         return groups;
       },
-      {} as Record<string, typeof NAV_ITEMS>,
-    ),
+      {} as Record<string, typeof NAV_ITEMS>
+    )
   ).sort(([a], [b]) => {
     const priority = ['Home', 'Inventory'];
 
@@ -173,7 +174,7 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
             G-AMS
           </p>
           <p className="text-[10px] font-medium" style={{ color: 'var(--text-muted)' }}>
-            Asset Management System
+            Gallius Shared Services, OPC
           </p>
         </div>
       </div>
@@ -257,17 +258,18 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
               style={{ backgroundColor: 'var(--accent)' }}
             >
-              A
+              {user?.employee?.firstName[0]}
+              {user?.employee?.lastName[0]}
             </div>
             <div className="min-w-0">
               <p
                 className="truncate text-xs font-semibold"
                 style={{ color: 'var(--text-primary)' }}
               >
-                Admin User
+                {user?.employee?.firstName} {user?.employee?.lastName}
               </p>
               <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                admin@assetflow.io
+                {user?.username}
               </p>
             </div>
           </div>

@@ -1,16 +1,48 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Asset, Transaction } from './types/asset';
 import { SEED_ASSETS, SEED_TRANSACTIONS } from './data/seed';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { LoginPage } from './pages/public/Login/LoginPage';
-import { DashboardPage } from './pages/private/dashboard/DashboardPage';
-import { AssetsPage } from './pages/private/assets/AssetsPage';
-import { AssetDetailPage } from './pages/private/assets/AssetDetailPage';
-import { TransactionsPage } from './pages/private/transactions/TransactionsPage';
+import { DashboardPage } from './pages/private/home/dashboard';
+import { AssetsPage } from './pages/private/inventory/assets';
+import { AssetDetailPage } from './pages/private/inventory/assets/AssetDetailPage';
+import { TransactionsPage } from './pages/private/inventory/transactions';
+import { useLibrariesContext } from './contexts/LibrariesContext';
+import { useUserContext } from './contexts/UserContext';
+import { CategoriesPage } from './pages/private/libraries/categories';
+import { DepartmentsPage } from './pages/private/libraries/departments';
+import { BrandsPage } from './pages/private/libraries/brands';
+import { LocationsPage } from './pages/private/libraries/locations';
+import { SuppliersPage } from './pages/private/libraries/suppliers';
+import { OfficesPage } from './pages/private/libraries/offices';
+import { EmployeesPage } from './pages/private/libraries/employees/page';
 
 function App() {
+  const { setUser } = useUserContext();
+
+  const {
+    categories,
+    brands,
+    locations,
+    suppliers,
+    offices,
+    employees,
+    departments,
+    positions,
+    roles,
+    fetchCategories,
+    fetchBrands,
+    fetchLocations,
+    fetchSuppliers,
+    fetchEmployees,
+    fetchRoles,
+    fetchDepartments,
+    fetchPositions,
+    fetchOffices,
+  } = useLibrariesContext();
+
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('ams_auth') === 'true';
   });
@@ -41,6 +73,8 @@ function App() {
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user_info');
     localStorage.removeItem('ams_auth');
     setIsAuthenticated(false);
   };
@@ -116,6 +150,43 @@ function App() {
     saveTransactions([txn, ...transactions]);
   };
 
+  useEffect(() => {
+    const loadLibraries = async () => {
+      try {
+        await Promise.all([
+          fetchCategories(),
+          fetchBrands(),
+          fetchLocations(),
+          fetchSuppliers(),
+          fetchEmployees(),
+          fetchRoles(),
+          fetchDepartments(),
+          fetchPositions(),
+          fetchOffices(),
+        ]);
+      } catch (error) {
+        console.error('Failed to load asset form libraries:', error);
+      }
+    };
+
+    loadLibraries();
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const userData = localStorage.getItem('user_info');
+
+      let jsonParseData = null;
+      if (userData) {
+        jsonParseData = JSON.parse(userData) || null;
+      }
+
+      setUser(jsonParseData);
+    } else {
+      setUser(null);
+    }
+  }, [isAuthenticated]);
+
   if (!isAuthenticated) {
     return (
       <Routes>
@@ -160,6 +231,19 @@ function App() {
           }
         />
         <Route path="transactions" element={<TransactionsPage transactions={transactions} />} />
+
+        <Route
+          path="/libraries/departments"
+          element={<DepartmentsPage departments={departments} />}
+        />
+        <Route path="/libraries/categories" element={<CategoriesPage categories={categories} />} />
+        <Route path="/libraries/brands" element={<BrandsPage brands={brands} />} />
+        <Route path="/libraries/locations" element={<LocationsPage locations={locations} />} />
+        <Route path="/libraries/suppliers" element={<SuppliersPage suppliers={suppliers} />} />
+        <Route path="/libraries/offices" element={<OfficesPage offices={offices} />} />
+        <Route path="/libraries/employees" element={<EmployeesPage employees={employees} />} />
+        <Route path="/libraries/positions" element={<PositionsPage positions={positions} />} />
+        <Route path="/libraries/roles" element={<RolesPage roles={roles} />} />
       </Route>
       <Route path="/login" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

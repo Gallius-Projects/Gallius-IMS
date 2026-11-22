@@ -14,10 +14,10 @@ import {
   Package,
   ClipboardList,
 } from 'lucide-react';
-import type { Asset, Transaction } from '../../../types/asset';
-import { StatusBadge, ConditionBadge } from '../../../components/ui/Badge';
-import { Modal } from '../../../components/ui/Modal';
-import { AssetForm } from '../../../components/AssetForm';
+import type { Asset, Transaction } from '../../../../types/asset';
+import { StatusBadge, ConditionBadge } from '../../../../components/ui/Badge';
+import { Modal } from '../../../../components/ui/Modal';
+import { AssetForm } from '../../../../components/AssetForm';
 
 interface AssetDetailPageProps {
   assets: Asset[];
@@ -54,7 +54,7 @@ export function AssetDetailPage({
       transactions
         .filter((t) => t.assetId === id)
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-    [transactions, id],
+    [transactions, id]
   );
 
   if (!asset) {

@@ -3,6 +3,8 @@ import type { Asset } from '../types/asset';
 import { CATEGORY_LIST, STATUS_LIST, CONDITION_LIST } from '../types/asset';
 import SearchableDropdown from './textfields/searchable-dropdown';
 import { Pencil, PencilOff } from 'lucide-react';
+import { useUserContext } from '../contexts/UserContext';
+import { useLibrariesContext } from '../contexts/LibrariesContext';
 
 interface AssetFormProps {
   initialData: Asset | null;
@@ -37,6 +39,9 @@ export function AssetForm({
     vendor: initialData?.vendor ?? '',
     warrantyExpiry: initialData?.warrantyExpiry ? initialData.warrantyExpiry.slice(0, 10) : '',
   });
+
+  const { user } = useUserContext();
+  const { categories } = useLibrariesContext();
 
   const [editNewAsset, setEditNewAsset] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -108,7 +113,7 @@ export function AssetForm({
   );
 
   const handleAssetTag = async () => {
-    if (user?.role.includes('superadmin') || user?.role.includes('admin')) {
+    if (user?.role?.role?.includes('superadmin') || user?.role?.role?.includes('admin')) {
       // if (!formData.categoryId || !formData.officeId || !formData.locationId) {
       //   setFormError('Please select a tenant, category, and location');
 
@@ -145,6 +150,8 @@ export function AssetForm({
     }
   };
 
+  console.log(user);
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <LabeledField label="Asset Name *" error={errors.name}>
@@ -160,8 +167,9 @@ export function AssetForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <LabeledField label="Category *">
           <SearchableDropdown
+            label="Categories"
             placeholder="Select Category"
-            data={CATEGORY_LIST}
+            data={categories}
             value={form.categoryId || null}
             onChange={(value: number | null) => {
               set('categoryId', value);

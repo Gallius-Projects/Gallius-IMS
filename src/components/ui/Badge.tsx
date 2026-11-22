@@ -9,18 +9,22 @@ interface StatusBadgeProps {
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
   const sizeClass = size === 'sm' ? 'text-[10px] px-1.5 py-0.5' : 'text-xs px-2.5 py-1';
   return (
-    <span className={`inline-flex items-center font-semibold rounded-full ${sizeClass} ${STATUS_BG[status]}`}>
+    <span
+      className={`inline-flex items-center rounded-full font-semibold ${sizeClass} ${STATUS_BG[status]}`}
+    >
       <span
-        className="w-1.5 h-1.5 rounded-full mr-1.5 inline-block"
+        className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full"
         style={{
           backgroundColor:
-            status === 'Deployed'
-              ? '#3B82F6'
-              : status === 'Spare'
-                ? '#10B981'
+            status === 'Spare'
+              ? '#10B981' // lightgreen
+              : status === 'Deployed'
+                ? '#3B82F6' // lightblue
                 : status === 'Donated'
-                  ? '#F59E0B'
-                  : '#EF4444',
+                  ? '#F59E0B' // orange
+                  : status === 'Disposed'
+                    ? '#787777' // gray
+                    : '#EF4444', // red
         }}
       />
       {status}
@@ -36,7 +40,9 @@ interface ConditionBadgeProps {
 export function ConditionBadge({ condition, size = 'md' }: ConditionBadgeProps) {
   const sizeClass = size === 'sm' ? 'text-[10px] px-1.5 py-0.5' : 'text-xs px-2.5 py-1';
   return (
-    <span className={`inline-flex items-center font-semibold rounded-full ${sizeClass} ${CONDITION_BG[condition]}`}>
+    <span
+      className={`inline-flex items-center rounded-full font-semibold ${sizeClass} ${CONDITION_BG[condition]}`}
+    >
       {condition}
     </span>
   );

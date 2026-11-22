@@ -48,11 +48,8 @@ export function AppLayout({ onLogout }: AppLayoutProps) {
         <Topbar onLogout={onLogout} />
 
         {/* Page content */}
-        <main
-          className="flex-1 overflow-y-auto p-6"
-          style={{ backgroundColor: 'var(--bg-secondary)' }}
-        >
-          <div className="animate-fade-in mx-auto max-w-7xl">
+        <main className="flex-1 overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+          <div className="animate-fade-in mx-auto p-10">
             <Outlet />
           </div>
         </main>
