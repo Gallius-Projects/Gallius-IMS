@@ -66,15 +66,6 @@ export function BrandsPage({ brands }) {
       ),
     },
     {
-      key: 'abbreviation',
-      header: 'Abbreviation',
-      render: (brand) => (
-        <span className="font-mono text-sm font-semibold" style={{ color: 'var(--accent)' }}>
-          {brand.abbreviation}
-        </span>
-      ),
-    },
-    {
       key: 'createdAt',
       header: 'Created At',
       render: (brand) => (
@@ -111,8 +102,6 @@ export function BrandsPage({ brands }) {
       ),
     },
   ];
-
-  console.log(brands);
 
   return (
     <div className="space-y-5">
@@ -212,7 +201,7 @@ export function BrandsPage({ brands }) {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingbrand ? 'Edit brand' : 'Add New brand'}
+        title={editingBrand ? 'Edit brand' : 'Add New brand'}
       >
         <div>
           <input />

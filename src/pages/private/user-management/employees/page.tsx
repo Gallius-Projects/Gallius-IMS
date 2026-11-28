@@ -1,10 +1,9 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Eye, Pencil, Trash2, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, Trash2, Filter } from 'lucide-react';
 import type { Asset } from '../../../../types/asset';
 import { StatusBadge, ConditionBadge } from '../../../../components/ui/Badge';
 import { Modal } from '../../../../components/ui/Modal';
-import { AssetForm } from '../../../../components/AssetForm';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
@@ -14,14 +13,14 @@ import type { Employees } from '../../../../types/employees';
 
 const PAGE_SIZE = 10;
 
-export function EmployeesPage() {
+export function EmployeesPage({ employees }) {
   const navigate = useNavigate();
 
   const { user, isAuthenticated } = useUserContext();
   const { categories } = useLibrariesContext();
 
   // Data states
-  const [employees, setEmployees] = useState<Employees[]>([]);
+  // const [employees, setEmployees] = useState<Employees[]>([]);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -29,7 +28,7 @@ export function EmployeesPage() {
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
 
   const [IsLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -67,10 +66,12 @@ export function EmployeesPage() {
   const totalPages = Math.ceil(employees.length / PAGE_SIZE);
   const paged = employees.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  console.log(employees);
+
   const employeesColumns: Column<Employees>[] = [
     {
       key: 'firstName',
-      header: 'Name',
+      header: 'Employee Name',
       render: (employee) => (
         <div>
           <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
@@ -87,7 +88,7 @@ export function EmployeesPage() {
       header: 'Department',
       render: (employee) => (
         <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-          {employee.department.name}
+          {employee?.department?.name}
         </span>
       ),
     },
@@ -96,7 +97,7 @@ export function EmployeesPage() {
       header: 'Position',
       render: (employee) => (
         <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-          {employee.position.name}
+          {employee?.position?.name}
         </span>
       ),
     },
@@ -276,7 +277,7 @@ export function EmployeesPage() {
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             Are you sure you want to delete{' '}
             <strong style={{ color: 'var(--text-primary)' }}>
-              {assets.find((a) => a.id === deleteConfirmId)?.name}
+              {employees.find((a) => a.id === deleteConfirmId)?.firstName}
             </strong>
             ? This action cannot be undone.
           </p>
@@ -284,7 +285,7 @@ export function EmployeesPage() {
             <button onClick={() => setDeleteConfirmId(null)} className="btn-ghost">
               Cancel
             </button>
-            <button onClick={handleDeleteConfirm} className="btn-danger">
+            <button className="btn-danger">
               <Trash2 size={14} />
               Delete
             </button>

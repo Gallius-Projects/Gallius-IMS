@@ -21,10 +21,8 @@ import { STATUS_COLORS, STATUS_LIST } from '../../../../types/asset';
 import { StatCard } from '../../../../components/ui/StatCard';
 import { StatusBadge } from '../../../../components/ui/Badge';
 import axiosInstance from '../../../../utils/axiosInstance';
-
-interface DashboardPageProps {
-  assets: Asset[];
-}
+import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
+import type { InventoryAssets } from '../../../../types/assets';
 
 const ALL_STATUS_FILTERS: StatusFilter[] = ['All', ...STATUS_LIST];
 
@@ -85,7 +83,8 @@ function PieCustomLabel(props: PieLabelRenderProps) {
   );
 }
 
-export function DashboardPage({ assets }: DashboardPageProps) {
+export function DashboardPage() {
+  const { assets } = useLibrariesContext();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
 
   const filteredAssets = useMemo(
@@ -115,7 +114,7 @@ export function DashboardPage({ assets }: DashboardPageProps) {
   const barData = useMemo(() => {
     const categoryMap: Record<string, number> = {};
     filteredAssets.forEach((a) => {
-      categoryMap[a.category] = (categoryMap[a.category] || 0) + 1;
+      categoryMap[a?.category?.name] = (categoryMap[a?.category?.name] || 0) + 1;
     });
     return Object.entries(categoryMap)
       .map(([category, count]) => ({ category, count }))
@@ -143,7 +142,11 @@ export function DashboardPage({ assets }: DashboardPageProps) {
   const recentAssets = useMemo(
     () =>
       [...filteredAssets]
-        .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+        .sort(
+          (a, b) =>
+            new Date(b.inventoryLogs.updatedAt).getTime() -
+            new Date(a.inventoryLogs.updatedAt).getTime()
+        )
         .slice(0, 5),
     [filteredAssets]
   );

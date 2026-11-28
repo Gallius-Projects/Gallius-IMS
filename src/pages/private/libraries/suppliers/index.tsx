@@ -66,13 +66,32 @@ export function SuppliersPage({ suppliers }) {
       ),
     },
     {
-      key: 'abbreviation',
-      header: 'Abbreviation',
+      key: 'contactPerson',
+      header: 'Contact',
+      render: (supplier) => (
+        <div>
+          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+            {supplier.contactPerson}
+          </p>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {supplier.contactNumber}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'email',
+      header: 'Email',
       render: (supplier) => (
         <span className="font-mono text-sm font-semibold" style={{ color: 'var(--accent)' }}>
-          {supplier.abbreviation}
+          {supplier.email}
         </span>
       ),
+    },
+    {
+      key: 'address',
+      header: 'Address',
+      render: (supplier) => <span className="text-xs">{supplier.address}</span>,
     },
     {
       key: 'createdAt',
@@ -111,8 +130,6 @@ export function SuppliersPage({ suppliers }) {
       ),
     },
   ];
-
-  console.log(suppliers);
 
   return (
     <div className="space-y-5">
@@ -189,7 +206,7 @@ export function SuppliersPage({ suppliers }) {
           </div>
           <input
             type="text"
-            placeholder="Search by supplier name or abbreviation..."
+            placeholder="Search by supplier name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"

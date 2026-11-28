@@ -17,10 +17,13 @@ import { BrandsPage } from './pages/private/libraries/brands';
 import { LocationsPage } from './pages/private/libraries/locations';
 import { SuppliersPage } from './pages/private/libraries/suppliers';
 import { OfficesPage } from './pages/private/libraries/offices';
-import { EmployeesPage } from './pages/private/libraries/employees/page';
+import { EmployeesPage } from './pages/private/user-management/employees/page';
+import { PositionsPage } from './pages/private/user-management/positions/page';
+import { RolesPage } from './pages/private/user-management/roles/page';
+import { AccountsPage } from './pages/private/user-management/accounts/page';
 
 function App() {
-  const { setUser } = useUserContext();
+  const { isAuthenticated, setIsAuthenticated, setUser } = useUserContext();
 
   const {
     categories,
@@ -28,6 +31,7 @@ function App() {
     locations,
     suppliers,
     offices,
+    accounts,
     employees,
     departments,
     positions,
@@ -36,16 +40,13 @@ function App() {
     fetchBrands,
     fetchLocations,
     fetchSuppliers,
+    fetchAccounts,
     fetchEmployees,
     fetchRoles,
     fetchDepartments,
     fetchPositions,
     fetchOffices,
   } = useLibrariesContext();
-
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('ams_auth') === 'true';
-  });
 
   const [assets, setAssets] = useState<Asset[]>(() => {
     const saved = localStorage.getItem('ams_assets');
@@ -158,6 +159,7 @@ function App() {
           fetchBrands(),
           fetchLocations(),
           fetchSuppliers(),
+          fetchAccounts(),
           fetchEmployees(),
           fetchRoles(),
           fetchDepartments(),
@@ -186,6 +188,8 @@ function App() {
       setUser(null);
     }
   }, [isAuthenticated]);
+
+  console.log(isAuthenticated);
 
   if (!isAuthenticated) {
     return (
@@ -241,9 +245,10 @@ function App() {
         <Route path="/libraries/locations" element={<LocationsPage locations={locations} />} />
         <Route path="/libraries/suppliers" element={<SuppliersPage suppliers={suppliers} />} />
         <Route path="/libraries/offices" element={<OfficesPage offices={offices} />} />
-        <Route path="/libraries/employees" element={<EmployeesPage employees={employees} />} />
-        <Route path="/libraries/positions" element={<PositionsPage positions={positions} />} />
-        <Route path="/libraries/roles" element={<RolesPage roles={roles} />} />
+        <Route path="/um/accounts" element={<AccountsPage accounts={accounts} />} />
+        <Route path="/um/employees" element={<EmployeesPage employees={employees} />} />
+        <Route path="/um/positions" element={<PositionsPage positions={positions} />} />
+        <Route path="/um/roles" element={<RolesPage roles={roles} />} />
       </Route>
       <Route path="/login" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

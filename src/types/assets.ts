@@ -34,29 +34,30 @@ export interface InventoryAssets {
   hostname: string;
   status: string;
   categoryId: number | null;
-  category: { id: number; name: string } | null;
+  category: { id: number; name: string; abbreviation: string } | null;
   brandId: number | null;
   brand: { id: number; name: string } | null;
   locationId: number | null;
-  location: { id: number; name: string } | null;
+  location: { id: number; name: string; abbreviation: string } | null;
   officeId: number | null;
-  office: { id: number; name: string } | null;
+  office: { id: number; name: string; abbreviation: string } | null;
   supplierId: number | null;
   supplier: { id: number; name: string } | null;
   invoiceNo?: string;
   dateDeployed?: Date | null;
   datePurchased?: Date | null;
-  purchasePrice: float | null;
+  purchasePrice: number | null;
   assetCondition?: string;
   isNew?: boolean;
-  assignedTo: number | null;
-  assignedEmp: Employees;
-  deployedById: number | null;
-  deployedBy: Employees;
+  assignedTo?: number | null;
+  assignedEmp?: Employees | null;
+  deployedById?: number | null;
+  deployedBy?: Employees | null;
+  warrantyExpiry: Date | null;
   updatedBy: string;
   inventoryLogs: InventoryLogs;
-  description: string;
-  remarks: string;
+  description: string | null;
+  remarks: string | null;
 }
 
 export type AssetFormData = Omit<

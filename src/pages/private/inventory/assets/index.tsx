@@ -67,7 +67,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
       const response = await axiosInstance.get('/assets/getAllAssets', {
         params: { page, search },
       });
-      console.log(response.data);
+      console.log(response);
       setAssets(response.data.data);
       setPagination(response.data.pagination);
     } catch (err: { message: string } | unknown) {
@@ -82,7 +82,9 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
   }, [search, statusFilter, categoryFilter]);
 
   useEffect(() => {
+    console.log(isAuthenticated);
     if (isAuthenticated) {
+      console.log('asd');
       const delayDebounceFn = setTimeout(() => {
         fetchAssets();
       }, 300); // Debounce search
@@ -129,12 +131,17 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
 
   const assetColumns: Column<Asset>[] = [
     {
-      key: 'assetTag',
+      key: 'oldAssetTag',
       header: 'Asset Tag',
       render: (asset) => (
-        <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-          {asset.assetTag}
-        </span>
+        <div>
+          <p className="text-xs" style={{ color: 'var(--text-primary)' }}>
+            {asset?.newAssetTag}
+          </p>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {asset?.oldAssetTag}
+          </p>
+        </div>
       ),
     },
     {
@@ -154,11 +161,18 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
     {
       key: 'category',
       header: 'Category',
+      render: (asset) => (
+        <div>
+          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+            {asset?.category?.name}
+          </p>
+        </div>
+      ),
     },
     {
       key: 'condition',
       header: 'Condition',
-      render: (asset) => <ConditionBadge condition={asset.condition} size="sm" />,
+      render: (asset) => <ConditionBadge condition={asset.assetCondition} size="sm" />,
     },
     {
       key: 'status',
@@ -189,7 +203,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
     {
       key: 'location',
       header: 'Location',
-      render: (asset) => <span className="text-xs">{asset.location}</span>,
+      render: (asset) => <span className="text-xs">{asset?.location?.name}</span>,
     },
     {
       key: 'purchasePrice',

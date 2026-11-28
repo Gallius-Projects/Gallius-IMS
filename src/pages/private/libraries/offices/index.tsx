@@ -112,8 +112,6 @@ export function OfficesPage({ offices }) {
     },
   ];
 
-  console.log(offices);
-
   return (
     <div className="space-y-5">
       {/* Header */}

@@ -11,8 +11,12 @@ import type { Departments } from '../types/departments';
 import type { Positions } from '../types/positions';
 import type { Roles } from '../types/roles';
 import axiosInstance from '../utils/axiosInstance';
+import type { Accounts } from '../types/accounts';
+import type { InventoryAssets } from '../types/assets';
 
 const LibrariesContext = createContext<{
+  assets: InventoryAssets[];
+  setAssets: React.Dispatch<React.SetStateAction<InventoryAssets[]>>;
   categories: Categories[];
   setCategories: React.Dispatch<React.SetStateAction<Categories[]>>;
   brands: Brands[];
@@ -23,6 +27,8 @@ const LibrariesContext = createContext<{
   setSuppliers: React.Dispatch<React.SetStateAction<Suppliers[]>>;
   offices: Offices[];
   setOffices: React.Dispatch<React.SetStateAction<Offices[]>>;
+  accounts: Accounts[];
+  setAccounts: React.Dispatch<React.SetStateAction<Accounts[]>>;
   employees: Employees[];
   setEmployees: React.Dispatch<React.SetStateAction<Employees[]>>;
   departments: Departments[];
@@ -37,6 +43,7 @@ const LibrariesContext = createContext<{
   fetchLocations: () => Promise<void>;
   fetchSuppliers: () => Promise<void>;
   fetchOffices: () => Promise<void>;
+  fetchAccounts: () => Promise<void>;
   fetchEmployees: () => Promise<void>;
   fetchDepartments: () => Promise<void>;
   fetchPositions: () => Promise<void>;
@@ -44,12 +51,14 @@ const LibrariesContext = createContext<{
 } | null>(null);
 
 export const LibrariesProvider = ({ children }: { children: React.ReactNode }) => {
+  const [assets, setAssets] = useState<InventoryAssets[]>([]);
   const [categories, setCategories] = useState<Categories[]>([]);
   const [brands, setBrands] = useState<Brands[]>([]);
   const [locations, setLocations] = useState<Locations[]>([]);
   const [suppliers, setSuppliers] = useState<Suppliers[]>([]);
   const [offices, setOffices] = useState<Offices[]>([]);
   const [employees, setEmployees] = useState<Employees[]>([]);
+  const [accounts, setAccounts] = useState<Accounts[]>([]);
   const [departments, setDepartments] = useState<Departments[]>([]);
   const [positions, setPositions] = useState<Positions[]>([]);
   const [roles, setRoles] = useState<Roles[]>([]);
@@ -80,18 +89,32 @@ export const LibrariesProvider = ({ children }: { children: React.ReactNode }) =
 
   const fetchOffices = () => fetchLibrary<Offices>('/libraries/getAllOffices', setOffices);
 
-  const fetchEmployees = () => fetchLibrary<Employees>('/libraries/getAllEmployees', setEmployees);
-
   const fetchDepartments = () =>
     fetchLibrary<Departments>('/libraries/getAllDepartments', setDepartments);
 
-  const fetchPositions = () => fetchLibrary<Positions>('/libraries/getAllPositions', setPositions);
+  const fetchPositions = () => fetchLibrary<Positions>('/positions/getAllPositions', setPositions);
 
-  const fetchRoles = () => fetchLibrary<Roles>('/libraries/getAllRoles', setRoles);
+  const fetchEmployees = () => fetchLibrary<Employees>('/employees/getAllEmployees', setEmployees);
 
+  const fetchAccounts = () => fetchLibrary<Accounts>('/accounts/getAllAccounts', setAccounts);
+
+  const fetchRoles = () => fetchLibrary<Roles>('/roles/getAllRoles', setRoles);
+
+  const fetchAssets = async () => {
+    try {
+      const response = await axiosInstance.get('/assets/getAllAssets');
+
+      setAssets(response.data);
+    } catch (error) {
+      console.error(`Failed to fetch /assets/getAllAssets:`, error);
+      throw error;
+    }
+  };
   return (
     <LibrariesContext.Provider
       value={{
+        assets,
+        setAssets,
         categories,
         setCategories,
         brands,
@@ -102,6 +125,8 @@ export const LibrariesProvider = ({ children }: { children: React.ReactNode }) =
         setSuppliers,
         offices,
         setOffices,
+        accounts,
+        setAccounts,
         employees,
         setEmployees,
         departments,
@@ -116,6 +141,8 @@ export const LibrariesProvider = ({ children }: { children: React.ReactNode }) =
         fetchLocations,
         fetchSuppliers,
         fetchEmployees,
+        fetchAccounts,
+        fetchAssets,
 
         fetchRoles,
         fetchDepartments,

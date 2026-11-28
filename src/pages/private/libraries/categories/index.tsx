@@ -112,8 +112,6 @@ export function CategoriesPage({ categories }) {
     },
   ];
 
-  console.log(categories);
-
   return (
     <div className="space-y-5">
       {/* Header */}

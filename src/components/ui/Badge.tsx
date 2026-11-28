@@ -16,7 +16,7 @@ export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
         className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full"
         style={{
           backgroundColor:
-            status === 'Spare'
+            status === 'Spare' || status
               ? '#10B981' // lightgreen
               : status === 'Deployed'
                 ? '#3B82F6' // lightblue
@@ -27,7 +27,7 @@ export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
                     : '#EF4444', // red
         }}
       />
-      {status}
+      {typeof status === 'string' ? status : status ? 'Active' : 'Inactive'}
     </span>
   );
 }

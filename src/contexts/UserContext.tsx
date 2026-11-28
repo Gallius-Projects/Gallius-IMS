@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from 'react';
 import type { Roles } from '../types/roles';
 
 type User = {
-  id: string;
+  uuid: string;
   username: string;
   role: Roles[];
 };
