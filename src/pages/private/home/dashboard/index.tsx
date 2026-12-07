@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   PieChart,
   Pie,
@@ -23,6 +23,7 @@ import { StatusBadge } from '../../../../components/ui/Badge';
 import axiosInstance from '../../../../utils/axiosInstance';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import type { InventoryAssets } from '../../../../types/assets';
+import { useUserContext } from '../../../../contexts/UserContext';
 
 const ALL_STATUS_FILTERS: StatusFilter[] = ['All', ...STATUS_LIST];
 
@@ -84,17 +85,21 @@ function PieCustomLabel(props: PieLabelRenderProps) {
 }
 
 export function DashboardPage() {
-  const { assets } = useLibrariesContext();
+  const { isAuthenticated } = useUserContext();
+  const { assets, fetchAssets } = useLibrariesContext();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
 
   const filteredAssets = useMemo(
-    () => (statusFilter === 'All' ? assets : assets.filter((a) => a.status === statusFilter)),
+    () =>
+      statusFilter === 'All'
+        ? assets
+        : assets.filter((a) => a.status.toLowerCase() === statusFilter.toLowerCase()),
     [assets, statusFilter]
   );
 
   // Status counts
   const counts = useMemo(() => {
-    const c = { Deployed: 0, Spare: 0, Donated: 0, Disposed: 0 };
+    const c = { SPARE: 0, DEPLOYED: 0, DEFECTIVE: 0, DONATED: 0, DISPOSED: 0 };
     assets.forEach((a) => c[a.status]++);
     return c;
   }, [assets]);
@@ -102,13 +107,20 @@ export function DashboardPage() {
   // Pie chart data
   const pieData = useMemo(() => {
     if (statusFilter === 'All') {
-      return STATUS_LIST.filter((s) => counts[s] > 0).map((s) => ({
+      return STATUS_LIST.filter((s) => counts[s.toUpperCase()] > 0).map((s) => ({
         name: s,
-        value: counts[s],
+        value: counts[s.toUpperCase()],
       }));
     }
-    return [{ name: statusFilter, value: counts[statusFilter as keyof typeof counts] || 0 }];
+    return [
+      {
+        name: statusFilter,
+        value: counts[statusFilter.toUpperCase() as keyof typeof counts] || 0,
+      },
+    ];
   }, [statusFilter, counts]);
+
+  console.log(pieData);
 
   // Bar chart — assets by category (filtered)
   const barData = useMemo(() => {
@@ -151,18 +163,16 @@ export function DashboardPage() {
     [filteredAssets]
   );
 
-  const totalValue = useMemo(
-    () => filteredAssets.reduce((sum, a) => sum + a.purchasePrice, 0),
-    [filteredAssets]
-  );
+  const totalValue = useMemo(() => assets.reduce((sum, a) => sum + a.purchasePrice, 0), [assets]);
 
-  const check = async (e) => {
-    e.preventDefault();
-
-    const response = await axiosInstance.post('/auth/refresh');
-
-    console.log(response);
-  };
+  useEffect(() => {
+    if (isAuthenticated) {
+      const delayDebounceFn = setTimeout(() => {
+        fetchAssets();
+      }, 300); // Debounce search
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [isAuthenticated]);
 
   return (
     <div className="space-y-6">
@@ -170,9 +180,6 @@ export function DashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="page-title">Dashboard</h1>
-          <button type="button" onClick={(e) => check(e)} className="cursor-pointer">
-            Push
-          </button>
           <p className="page-subtitle">
             Overview of {filteredAssets.length} asset{filteredAssets.length !== 1 ? 's' : ''}
             {statusFilter !== 'All' ? ` with status: ${statusFilter}` : ' across all statuses'}
@@ -203,42 +210,59 @@ export function DashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <div className={`grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-3`}>
         <StatCard
           title="Total Assets"
-          value={filteredAssets.length}
+          value={assets?.length}
           icon={<Package size={20} />}
           color="#7C3AED"
-          subtitle={`$${totalValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} total value`}
+          subtitle={`₱${totalValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} total value`}
         />
-        <StatCard
-          title="Deployed"
-          value={statusFilter === 'All' ? counts.Deployed : filteredAssets.length}
-          icon={<Rocket size={20} />}
-          color={STATUS_COLORS.Deployed}
-          subtitle="In active use"
-        />
-        <StatCard
-          title="Spare"
-          value={statusFilter === 'All' ? counts.Spare : filteredAssets.length}
-          icon={<Archive size={20} />}
-          color={STATUS_COLORS.Spare}
-          subtitle="Available stock"
-        />
-        <StatCard
-          title="Donated"
-          value={statusFilter === 'All' ? counts.Donated : filteredAssets.length}
-          icon={<Gift size={20} />}
-          color={STATUS_COLORS.Donated}
-          subtitle="Given to partners"
-        />
-        <StatCard
-          title="Disposed"
-          value={statusFilter === 'All' ? counts.Disposed : filteredAssets.length}
-          icon={<Trash2 size={20} />}
-          color={STATUS_COLORS.Disposed}
-          subtitle="Decommissioned"
-        />
+        {(statusFilter === 'All' || statusFilter === 'Spare') && (
+          <StatCard
+            title="Spare"
+            value={counts.SPARE}
+            icon={<Archive size={20} />}
+            color={STATUS_COLORS.Spare}
+            subtitle="Available stock"
+          />
+        )}
+        {(statusFilter === 'All' || statusFilter === 'Deployed') && (
+          <StatCard
+            title="Deployed"
+            value={counts.DEPLOYED}
+            icon={<Rocket size={20} />}
+            color={STATUS_COLORS.DEPLOYED}
+            subtitle="In active use"
+          />
+        )}
+        {(statusFilter === 'All' || statusFilter === 'Defective') && (
+          <StatCard
+            title="Defective"
+            value={counts.DEFECTIVE}
+            icon={<Rocket size={20} />}
+            color={STATUS_COLORS.DEFECTIVE}
+            subtitle="Unusable items"
+          />
+        )}
+        {(statusFilter === 'All' || statusFilter === 'Donated') && (
+          <StatCard
+            title="Donated"
+            value={counts.DONATED}
+            icon={<Gift size={20} />}
+            color={STATUS_COLORS.DONATED}
+            subtitle="Given to partners"
+          />
+        )}
+        {(statusFilter === 'All' || statusFilter === 'Disposed') && (
+          <StatCard
+            title="Disposed"
+            value={counts.DISPOSED}
+            icon={<Trash2 size={20} />}
+            color={STATUS_COLORS.DISPOSED}
+            subtitle="Decommissioned"
+          />
+        )}
       </div>
 
       {/* Charts row */}
@@ -419,25 +443,33 @@ export function DashboardPage() {
                 {recentAssets.map((asset) => (
                   <tr key={asset.id}>
                     <td>
-                      <span
-                        className="font-mono text-xs font-semibold"
-                        style={{ color: 'var(--accent)' }}
-                      >
-                        {asset.assetTag}
-                      </span>
+                      <div>
+                        <span
+                          className="font-mono text-xs font-semibold"
+                          style={{ color: 'var(--accent)' }}
+                        >
+                          {asset.newAssetTag}
+                        </span>
+                        <span
+                          className="font-mono text-xs font-semibold"
+                          style={{ color: 'var(--accent)' }}
+                        >
+                          {asset.oldAssetTag}
+                        </span>
+                      </div>
                     </td>
                     <td>
                       <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
                         {asset.name}
                       </span>
                     </td>
-                    <td>{asset.category}</td>
+                    <td>{asset?.category?.name}</td>
                     <td>
                       <StatusBadge status={asset.status} size="sm" />
                     </td>
-                    <td>{asset.location}</td>
+                    <td>{asset?.location?.name}</td>
                     <td>
-                      {new Date(asset.updatedAt).toLocaleDateString('en-US', {
+                      {new Date(asset?.updatedAt).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',

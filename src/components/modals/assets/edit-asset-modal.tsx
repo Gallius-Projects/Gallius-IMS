@@ -1,43 +1,45 @@
 import { AlertCircle, Loader2, Pencil, PencilOff, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useUserContext } from '../../contexts/UserContext';
-import { useLibrariesContext } from '../../contexts/LibrariesContext';
-import type { InventoryAssets } from '../../types/assets';
-import axiosInstance from '../../utils/axiosInstance';
-import { CONDITION_LIST, STATUS_LIST } from '../../types/asset';
-import SearchableDropdown from '../textfields/searchable-dropdown';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import '../../App.css';
+import { useUserContext } from '../../../contexts/UserContext';
+import { useLibrariesContext } from '../../../contexts/LibrariesContext';
+import type { AssetFormData, InventoryAssets } from '../../../types/assets';
+import axiosInstance from '../../../utils/axiosInstance';
+import { CONDITION_LIST, STATUS_LIST } from '../../../types/asset';
+import SearchableDropdown from '../../textfields/searchable-dropdown';
+import '../../../App.css';
 import dayjs from 'dayjs';
-import NormalDropdown from '../textfields/normal-dropdown';
+import NormalDropdown from '../../textfields/normal-dropdown';
+import MUIDatePicker from '../../textfields/MUIDatePicker';
+import axios from 'axios';
 
-interface AddItemsModalProps {
+interface EditAssetModalProps {
   initialData: InventoryAssets;
-  isSubmitting?: boolean;
-  setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>>;
+  isLoading?: boolean;
+  setisLoading: React.Dispatch<React.SetStateAction<boolean>>;
   handleClose: () => void;
   fetchAssets?: () => void;
+  scrollUp?: () => void;
 }
 
-export default function AddItemModal({
+export default function EditAssetModal({
   initialData,
-  isSubmitting = false,
-  setIsSubmitting,
+  isLoading = false,
+  setisLoading,
   handleClose,
   fetchAssets = () => {},
-}: AddItemsModalProps) {
+  scrollUp,
+}: EditAssetModalProps) {
   const { user } = useUserContext();
   const { categories, brands, locations, suppliers, offices, employees } = useLibrariesContext();
 
   const [editNewAsset, setEditNewAsset] = useState(false);
 
-  const modalRef = useRef<HTMLDivElement>(null);
+  // const modalRef = useRef<HTMLDivElement>(null);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<AssetFormData>({
     name: initialData?.name ?? '',
     oldAssetTag: initialData?.oldAssetTag ?? '',
     newAssetTag: initialData?.newAssetTag ?? '',
@@ -50,13 +52,13 @@ export default function AddItemModal({
     officeId: initialData?.officeId ?? null,
     supplierId: initialData?.supplierId ?? null,
     invoiceNo: initialData?.invoiceNo ?? null,
-    purchasePrice: initialData?.purchasePrice ?? 0,
-    datePurchased: initialData?.datePurchased ? initialData.datePurchased.slice(0, 10) : null,
     dateDeployed: initialData?.dateDeployed ? initialData.dateDeployed.slice(0, 10) : null,
+    datePurchased: initialData?.datePurchased ? initialData.datePurchased.slice(0, 10) : null,
+    purchasePrice: initialData?.purchasePrice ?? 0,
     assetCondition: initialData?.assetCondition ?? CONDITION_LIST[0].toUpperCase(),
     isNew: initialData?.isNew ?? true,
-    assignedTo: initialData?.assignedTo ?? '',
-    deployedById: initialData?.deployedById ?? '',
+    assignedTo: initialData?.assignedTo ?? null,
+    deployedById: initialData?.deployedById ?? null,
     warrantyExpiry: initialData?.warrantyExpiry ? initialData.warrantyExpiry.slice(0, 10) : '',
     description: initialData?.description ?? '',
     remarks: initialData?.remarks ?? '',
@@ -65,11 +67,14 @@ export default function AddItemModal({
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.serialNumber.trim()) e.serialNumber = 'Serial number is required';
     if (!form.categoryId) e.location = 'Catgory is required';
-    if (!form.brandId) e.location = 'Brand is required';
+    if (!form.supplierId) e.supplier = 'Supplier is required';
+    if (!form.officeId) e.office = 'Office is required';
     if (!form.locationId) e.location = 'Location is required';
+    if (!form.serialNumber.trim()) e.serialNumber = 'Serial number is required';
     if (form.purchasePrice < 0) e.purchasePrice = 'Price is invalid';
+    if (form.datePurchased) e.datePurchased = 'Purchased Date is required';
+    if (form.invoiceNo) e.invoiceNo = 'Invoice Number is required';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -77,46 +82,28 @@ export default function AddItemModal({
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    setIsSubmitting(true);
+    setisLoading(true);
 
     if (!validate()) return;
 
     try {
-      await axiosInstance.post('/assets/addAsset', { ...form, updatedBy: user.uuid });
+      await axiosInstance.post('/assets/updateAsset', { ...form, updatedBy: user.uuid });
       handleClose();
 
       fetchAssets();
-    } catch (err: { message: string } | unknown) {
-      setFormError((err as { message: string }).message || 'Failed to save asset item');
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setFormError(err.response?.data?.message || 'Failed to add asset.');
+      } else {
+        setFormError('An unexpected error occurred.');
+      }
+      scrollUp?.();
     } finally {
-      setIsSubmitting(false);
+      setisLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (formError) {
-      modalRef.current?.scrollTo({
-        top: 0,
-        behavior: 'smooth',
-      });
-    }
-  }, [formError]);
-
   const handleAssetTag = async () => {
-    // if (!formData.categoryId || !formData.officeId || !formData.locationId) {
-    //   setFormError('Please select a tenant, category, and location');
-
-    //   setFormData((prev) => {
-    //     return {
-    //       ...prev,
-    //       newAssetTag: '',
-    //     };
-    //   });
-    //   setTimeout(() => {
-    //     setFormError('');
-    //   }, 8000);
-    //   return;
-    // }
     if (form.categoryId && form.officeId && form.locationId && form.isNew) {
       console.log('Generating new asset tag');
       const params = {
@@ -149,37 +136,16 @@ export default function AddItemModal({
     }
   }, [form.categoryId, form.officeId, form.locationId, form.isNew]);
 
-  const LabeledField = ({
-    label,
-    error,
-    children,
-  }: {
-    label: string;
-    error?: string;
-    children: React.ReactNode;
-  }) => (
-    <div>
-      <label
-        className="mb-1 block text-xs font-semibold"
-        style={{ color: 'var(--text-secondary)' }}
-      >
-        {label}
-      </label>
-      {children}
-      {error && <p className="mt-0.5 text-xs text-red-500">{error}</p>}
-    </div>
-  );
-
   return (
     <form onSubmit={handleFormSubmit}>
-      <div ref={modalRef} className="grid gap-4">
-        {formError && (
-          <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-600 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-400">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{formError}</span>
-          </div>
-        )}
+      {formError && (
+        <div className="mb-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-600 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-400">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{formError}</span>
+        </div>
+      )}
 
+      <div className="grid gap-4">
         <div>
           <label
             className="mb-1 block text-xs font-semibold"
@@ -457,7 +423,6 @@ export default function AddItemModal({
               value={form.hostname}
               onChange={(e) => setForm({ ...form, hostname: e.target.value })}
               placeholder="e.g. GSIT-001"
-              required
             />
           </div>
           <div>
@@ -500,19 +465,15 @@ export default function AddItemModal({
               Purchase Date
             </label>
             <div className="relative w-full">
-              <DatePicker
-                className="form-input date-input cursor-text"
-                wrapperClassName="w-full"
-                placeholderText="Select Purchase Date"
-                selected={form?.datePurchased ? new Date(form.datePurchased) : null}
-                onChange={(date: Date | null) => {
+              <MUIDatePicker
+                name="datePurchased"
+                value={form.datePurchased}
+                onChange={(value) => {
                   setForm({
                     ...form,
-                    datePurchased: date ? dayjs(date).toISOString() : null,
+                    datePurchased: value ? dayjs(value).toISOString() : null,
                   });
                 }}
-                dateFormat="MM-dd-yyyy"
-                showPopperArrow={false}
               />
 
               {form.datePurchased && (
@@ -524,7 +485,7 @@ export default function AddItemModal({
                       datePurchased: null,
                     });
                   }}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute top-1/2 right-10 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   aria-label="Clear date"
                 >
                   ✕
@@ -561,19 +522,15 @@ export default function AddItemModal({
               Date Deployed
             </label>
             <div className="relative w-full">
-              <DatePicker
-                className="form-input date-input cursor-text"
-                wrapperClassName="w-full"
-                placeholderText="Select Date Deployed"
-                selected={form?.dateDeployed ? new Date(form.dateDeployed) : null}
-                onChange={(date: Date | null) => {
+              <MUIDatePicker
+                name="dateDeployed"
+                value={form.dateDeployed}
+                onChange={(value) => {
                   setForm({
                     ...form,
-                    dateDeployed: date ? dayjs(date).toISOString() : null,
+                    dateDeployed: value ? dayjs(value).toISOString() : null,
                   });
                 }}
-                dateFormat="MM-dd-yyyy"
-                showPopperArrow={false}
               />
 
               {form.dateDeployed && (
@@ -585,7 +542,7 @@ export default function AddItemModal({
                       dateDeployed: null,
                     });
                   }}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute top-1/2 right-10 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   aria-label="Clear date"
                 >
                   ✕
@@ -636,19 +593,15 @@ export default function AddItemModal({
               Warranty Expiry
             </label>
             <div className="relative w-full">
-              <DatePicker
-                className="form-input date-input cursor-text"
-                wrapperClassName="w-full"
-                placeholderText="Select Warranty Expiry Date"
-                selected={form?.warrantyExpiry ? new Date(form.warrantyExpiry) : null}
-                onChange={(date: Date | null) => {
+              <MUIDatePicker
+                name="warrantyExpiry"
+                value={form.warrantyExpiry}
+                onChange={(value) => {
                   setForm({
                     ...form,
-                    warrantyExpiry: date ? dayjs(date).toISOString() : null,
+                    warrantyExpiry: value ? dayjs(value).toISOString() : null,
                   });
                 }}
-                dateFormat="MM-dd-yyyy"
-                showPopperArrow={false}
               />
 
               {form.warrantyExpiry && (
@@ -660,7 +613,7 @@ export default function AddItemModal({
                       warrantyExpiry: null,
                     });
                   }}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute top-1/2 right-10 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   aria-label="Clear date"
                 >
                   ✕
@@ -740,10 +693,10 @@ export default function AddItemModal({
         </button>
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isLoading}
           className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-md transition-all hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-75 dark:bg-indigo-500 dark:hover:bg-indigo-400"
         >
-          {isSubmitting ? (
+          {isLoading ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Saving...

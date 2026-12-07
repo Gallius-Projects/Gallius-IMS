@@ -1,8 +1,8 @@
 import { AlertCircle, Loader2, X } from 'lucide-react';
-import axiosInstance from '../../utils/axiosInstance';
+import axiosInstance from '../../../utils/axiosInstance';
 import { useEffect, useRef, useState } from 'react';
-import type { CategoryFormData } from '../../types/categories';
-import { useLibrariesContext } from '../../contexts/LibrariesContext';
+import type { CategoryFormData } from '../../../types/categories';
+import { useLibrariesContext } from '../../../contexts/LibrariesContext';
 
 interface AddEditCategoryProps {
   initialData: CategoryFormData;

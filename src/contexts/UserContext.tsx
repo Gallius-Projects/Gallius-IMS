@@ -20,7 +20,12 @@ const UserContext = createContext<UserContextType | null>(null);
 
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    const saved = localStorage.getItem('ams_auth');
+
+    return saved === 'true';
+  });
 
   return (
     <UserContext.Provider value={{ user, setUser, isAuthenticated, setIsAuthenticated }}>

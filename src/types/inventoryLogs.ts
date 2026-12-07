@@ -1,10 +1,10 @@
-import { InventoryItem } from './assets';
-import { Accounts } from './accounts';
+import type { InventoryAssets } from './assets';
+import type { Accounts } from './accounts';
 
 export interface InventoryLogs {
   id: number;
   activity: string;
-  updatedItem: InventoryItem;
+  updatedItem: InventoryAssets;
   inventoryId: number;
   involvedUserUUID: string;
   involvedUser: Accounts;

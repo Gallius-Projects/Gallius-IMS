@@ -23,7 +23,10 @@ function Fallback({ error, resetErrorBoundary }) {
     >
       <h2>Something went wrong:</h2>
       <pre style={{ whiteSpace: 'pre-wrap' }}>{error.message}</pre>
-      <button onClick={resetErrorBoundary} style={{ marginTop: '1rem', padding: '0.5rem 1rem' }}>
+      <button
+        onClick={resetErrorBoundary}
+        style={{ cursor: 'pointer', marginTop: '1rem', padding: '0.5rem 1rem' }}
+      >
         Try again
       </button>
     </div>

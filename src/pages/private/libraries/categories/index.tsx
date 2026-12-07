@@ -6,7 +6,7 @@ import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
 import { useUserContext } from '../../../../contexts/UserContext';
 import type { Categories } from '../../../../types/categories';
-import AddEditCategoryModal from '../../../../components/modals/add-edit-category-modal';
+import AddEditCategoryModal from '../../../../components/modals/categories/add-edit-category-modal';
 
 export function CategoriesPage({ categories }) {
   const navigate = useNavigate();

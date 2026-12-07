@@ -155,7 +155,7 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
   return (
     <aside
       ref={sidebarRef}
-      className={`w-0 transition-all duration-300 ${isSidebarExpanded ? 'w-[250px]' : 'w-0'} h-fullflex-shrink-0 flex flex-col`}
+      className={`w-0 overflow-y-auto transition-all duration-300 ${isSidebarExpanded ? 'w-[250px]' : 'w-0'} h-fullflex-shrink-0 flex flex-col`}
     >
       {/* Logo */}
       <div

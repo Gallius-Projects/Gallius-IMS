@@ -1,5 +1,5 @@
 // ─── Asset Status ────────────────────────────────────────────────────────────
-export type AssetStatus = 'Spare' | 'Deployed' | 'Defective' | 'Donated' | 'Disposed';
+export type AssetStatus = 'SPARE' | 'DEPLOYED' | 'DEFECTIVE' | 'DONATED' | 'DISPOSED';
 
 // ─── Asset Condition ─────────────────────────────────────────────────────────
 export type AssetCondition = 'Excellent' | 'Good' | 'Fair' | 'Poor' | 'Broken';

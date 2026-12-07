@@ -25,7 +25,8 @@ const refreshClient = axios.create({
 });
 
 let isRefreshing = false;
-let failedQueue = [];
+let isRedirectingToLogin = false;
+let failedQueue: any[] = [];
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach((promise) => {
@@ -118,11 +119,30 @@ axiosInstance.interceptors.response.use(
     } catch (refreshError) {
       processQueue(refreshError, null);
 
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('user_info');
+      // localStorage.removeItem('auth_token');
+      // localStorage.removeItem('user_info');
 
-      if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/login')) {
-        window.location.href = '/login';
+      // if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/login')) {
+      //   window.location.href = '/login';
+      // }
+
+      const refreshStatus = refreshError.response?.status;
+
+      if (refreshStatus === 401 || refreshStatus === 403) {
+        alert('Session expired. Kindly relogin to your account');
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user_info');
+        localStorage.removeItem('ams_auth');
+
+        if (
+          typeof window !== 'undefined' &&
+          !isRedirectingToLogin &&
+          window.location.pathname !== '/login'
+        ) {
+          isRedirectingToLogin = true;
+
+          window.location.replace('/login');
+        }
       }
 
       return Promise.reject(refreshError);

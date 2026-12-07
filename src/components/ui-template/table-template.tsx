@@ -14,8 +14,8 @@ export type Column<T> = {
 
 type DataTableProps<T> = {
   tableName: string;
-  columns: Column<T>[];
   data: T[];
+  columns: Column<T>[];
   page?: number;
   setPage?: React.Dispatch<React.SetStateAction<number>>;
   keyExtractor: (item: T) => string | number;
@@ -27,8 +27,8 @@ type DataTableProps<T> = {
 
 export default function TableTemplate<T>({
   tableName,
-  columns,
   data,
+  columns,
   page,
   setPage,
   keyExtractor,
@@ -114,7 +114,7 @@ export default function TableTemplate<T>({
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex h-7 w-7 items-center justify-center rounded transition-all duration-200 disabled:opacity-30"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded transition-all duration-200 disabled:opacity-30"
               style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }}
             >
               <ChevronLeft size={14} />
@@ -123,7 +123,7 @@ export default function TableTemplate<T>({
               <button
                 key={p}
                 onClick={() => setPage(p)}
-                className="flex h-7 w-7 items-center justify-center rounded text-xs font-medium transition-all duration-200"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-xs font-medium transition-all duration-200"
                 style={
                   p === page
                     ? {
@@ -140,7 +140,7 @@ export default function TableTemplate<T>({
             <button
               onClick={() => setPage((p) => Math.min(pagination?.totalPages, p + 1))}
               disabled={page === pagination?.totalPages}
-              className="flex h-7 w-7 items-center justify-center rounded transition-all duration-200 disabled:opacity-30"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded transition-all duration-200 disabled:opacity-30"
               style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }}
             >
               <ChevronRight size={14} />

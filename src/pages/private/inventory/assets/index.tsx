@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Eye, Pencil, Trash2, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Asset } from '../../../../types/asset';
-import { CATEGORY_LIST, STATUS_LIST } from '../../../../types/asset';
+import { STATUS_LIST } from '../../../../types/asset';
 import { StatusBadge, ConditionBadge } from '../../../../components/ui/Badge';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
@@ -12,7 +12,8 @@ import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import { useUserContext } from '../../../../contexts/UserContext';
 import axiosInstance from '../../../../utils/axiosInstance';
 import type { Pagination } from '../../../../types/pagination';
-import AddItemModal from '../../../../components/modals/add-item-modal';
+import AddItemModal from '../../../../components/modals/assets/add-asset-modal';
+import EditItemModal from '../../../../components/modals/assets/edit-asset-modal';
 
 interface AssetsPageProps {
   onAdd: (asset: Asset) => void;
@@ -37,11 +38,14 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  const [IsLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const [scrollUp, setScrollUp] = useState(false);
 
   // const filtered = useMemo(() => {
   //   return assets.filter((a) => {
@@ -65,9 +69,15 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
 
     try {
       const response = await axiosInstance.get('/assets/getAllAssets', {
-        params: { page, search },
+        params: {
+          requestedPage: page,
+          limit: PAGE_SIZE,
+          search,
+          status: statusFilter,
+          categoryId: categoryFilter,
+        },
       });
-      console.log(response);
+
       setAssets(response.data.data);
       setPagination(response.data.pagination);
     } catch (err: { message: string } | unknown) {
@@ -79,12 +89,30 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [search, statusFilter, categoryFilter]);
+  }, [search, page, statusFilter, categoryFilter]);
+
+  // useEffect(() => {
+  //   const filtered = assets.filter((asset) => {
+  //     const matchesStatus =
+  //       !statusFilter ||
+  //       statusFilter.toLowerCase() === 'all' ||
+  //       asset.status?.toLowerCase() === statusFilter.toLowerCase();
+
+  //     const matchesCategory =
+  //       !categoryFilter ||
+  //       categoryFilter.toLowerCase() === 'all' ||
+  //       asset.categoryId === Number(categoryFilter);
+
+  //     return matchesStatus && matchesCategory;
+  //   });
+
+  //   setFilteredAssets(filtered);
+  // }, [assets, statusFilter, categoryFilter]);
+
+  // console.log({ statusFilter, categoryFilter });
 
   useEffect(() => {
-    console.log(isAuthenticated);
     if (isAuthenticated) {
-      console.log('asd');
       const delayDebounceFn = setTimeout(() => {
         fetchAssets();
       }, 300); // Debounce search
@@ -99,7 +127,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
 
   const handleEdit = (asset: Asset) => {
     setEditingAsset(asset);
-    setModalOpen(true);
+    setEditModalOpen(true);
   };
 
   const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
@@ -130,6 +158,17 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
   };
 
   const assetColumns: Column<Asset>[] = [
+    {
+      key: 'id',
+      header: 'Id',
+      render: (asset) => (
+        <div>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {asset?.id}
+          </p>
+        </div>
+      ),
+    },
     {
       key: 'oldAssetTag',
       header: 'Asset Tag',
@@ -186,11 +225,11 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
         asset.assignedTo ? (
           <div>
             <p className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
-              {asset.assignedTo}
+              {asset?.assignedEmp?.firstName} {asset?.assignedEmp?.lastName}
             </p>
-            {asset.department && (
+            {asset.assignedEmp.department && (
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                {asset.department}
+                {asset?.assignedEmp?.department?.name}
               </p>
             )}
           </div>
@@ -210,7 +249,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
       header: 'Value',
       render: (asset) => (
         <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-          ${asset.purchasePrice.toLocaleString()}
+          ₱{asset.purchasePrice.toLocaleString()}
         </span>
       ),
     },
@@ -375,46 +414,47 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
       <div className="card overflow-hidden">
         <TableTemplate
           tableName="Assets"
-          columns={assetColumns}
           data={assets}
+          columns={assetColumns}
+          page={page}
+          setPage={setPage}
           keyExtractor={(asset) => asset.id}
           emptyMessage="No assets found matching your filters."
           emptyIcon={<Search size={28} style={{ opacity: 0.3 }} />}
-          page={page}
-          setPage={setPage}
           pagination={{ totalPages: pagination?.totalPages, pageSize: PAGE_SIZE }}
         />
       </div>
 
-      {/* Add/Edit Modal */}
-      {/* <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editingAsset ? 'Edit Asset' : 'Register New Asset'}
-        size="lg"
-      >
-        <AssetForm
-          initialData={editingAsset}
-          existingTags={assets.map((a) => a.assetTag).filter((t) => t !== editingAsset?.assetTag)}
-          existingSerials={assets
-            .map((a) => a.serialNumber)
-            .filter((s) => s !== editingAsset?.serialNumber)}
-          onSave={handleSave}
-          onCancel={() => setModalOpen(false)}
-        />
-      </Modal> */}
-
+      {/* Add Modal */}
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingAsset ? 'Edit Asset' : 'Register New Asset'}
-        // size="lg"
+        title="Register New Asset"
+        scrollUp={scrollUp}
       >
         <AddItemModal
-          isSubmitting={IsLoading}
-          setIsSubmitting={setIsLoading}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
           handleClose={() => setModalOpen(false)}
           fetchAssets={fetchAssets}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
+
+      {/* Edit Modal */}
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Asset"
+        scrollUp={scrollUp}
+      >
+        <EditItemModal
+          initialData={editingAsset}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setEditModalOpen(false)}
+          fetchAssets={fetchAssets}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
       </Modal>
 

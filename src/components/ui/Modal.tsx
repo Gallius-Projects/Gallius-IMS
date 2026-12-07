@@ -8,10 +8,21 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  scrollUp: boolean;
 }
 
-export function Modal({ isOpen, onClose, title, children }: ModalProps) {
-  const overlayRef = useRef<HTMLDivElement>(null);
+export function Modal({ isOpen, onClose, title, children, scrollUp }: ModalProps) {
+  // const overlayRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    console.log(scrollUp);
+
+    modalRef.current?.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  }, [scrollUp]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -25,12 +36,12 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
 
   return createPortal(
     <div
-      ref={overlayRef}
+      // ref={overlayRef}
       className="fixed inset-0 z-50 flex h-screen w-screen items-center justify-center p-4"
       style={{ backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
-      onClick={(e) => {
-        if (e.target === overlayRef.current) onClose();
-      }}
+      // onClick={(e) => {
+      //   if (e.target === overlayRef.current) onClose();
+      // }}
     >
       <div
         className={`card animate-scale-in flex max-h-[85vh] w-full max-w-7xl flex-col border-2 border-white`}
@@ -62,7 +73,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="max-h-[80vh] flex-1 overflow-y-auto px-6 py-5" ref={modalRef}>
           {/* {isSubmitting && (
             <div className="absolute inset-0 z-100 h-full w-full bg-slate-800/50">
               <div className="flex h-full w-full items-center justify-center text-white">

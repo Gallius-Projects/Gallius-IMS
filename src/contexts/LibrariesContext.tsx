@@ -48,6 +48,7 @@ const LibrariesContext = createContext<{
   fetchDepartments: () => Promise<void>;
   fetchPositions: () => Promise<void>;
   fetchRoles: () => Promise<void>;
+  fetchAssets: () => Promise<void>;
 } | null>(null);
 
 export const LibrariesProvider = ({ children }: { children: React.ReactNode }) => {
@@ -104,7 +105,7 @@ export const LibrariesProvider = ({ children }: { children: React.ReactNode }) =
     try {
       const response = await axiosInstance.get('/assets/getAllAssets');
 
-      setAssets(response.data);
+      setAssets(response?.data?.data);
     } catch (error) {
       console.error(`Failed to fetch /assets/getAllAssets:`, error);
       throw error;

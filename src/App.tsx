@@ -46,6 +46,7 @@ function App() {
     fetchDepartments,
     fetchPositions,
     fetchOffices,
+    fetchAssets,
   } = useLibrariesContext();
 
   const [assets, setAssets] = useState<Asset[]>(() => {
@@ -78,6 +79,7 @@ function App() {
     localStorage.removeItem('user_info');
     localStorage.removeItem('ams_auth');
     setIsAuthenticated(false);
+    setUser(null);
   };
 
   const handleAddAsset = (asset: Asset) => {
@@ -152,27 +154,30 @@ function App() {
   };
 
   useEffect(() => {
-    const loadLibraries = async () => {
-      try {
-        await Promise.all([
-          fetchCategories(),
-          fetchBrands(),
-          fetchLocations(),
-          fetchSuppliers(),
-          fetchAccounts(),
-          fetchEmployees(),
-          fetchRoles(),
-          fetchDepartments(),
-          fetchPositions(),
-          fetchOffices(),
-        ]);
-      } catch (error) {
-        console.error('Failed to load asset form libraries:', error);
-      }
-    };
+    if (isAuthenticated) {
+      const loadLibraries = async () => {
+        try {
+          await Promise.all([
+            fetchCategories(),
+            fetchBrands(),
+            fetchLocations(),
+            fetchSuppliers(),
+            fetchAccounts(),
+            fetchEmployees(),
+            fetchRoles(),
+            fetchDepartments(),
+            fetchPositions(),
+            fetchOffices(),
+            fetchAssets(),
+          ]);
+        } catch (error) {
+          console.error('Failed to load asset form libraries:', error);
+        }
+      };
 
-    loadLibraries();
-  }, []);
+      loadLibraries();
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -188,8 +193,6 @@ function App() {
       setUser(null);
     }
   }, [isAuthenticated]);
-
-  console.log(isAuthenticated);
 
   if (!isAuthenticated) {
     return (

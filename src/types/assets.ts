@@ -54,6 +54,7 @@ export interface InventoryAssets {
   deployedById?: number | null;
   deployedBy?: Employees | null;
   warrantyExpiry: Date | null;
+  createdAt: Date | null;
   updatedBy: string;
   inventoryLogs: InventoryLogs;
   description: string | null;
@@ -70,6 +71,7 @@ export type AssetFormData = Omit<
   | 'supplier'
   | 'assignedEmp'
   | 'deployedBy'
+  | 'createdAt'
   | 'updatedBy'
   | 'inventoryLogs'
 >;

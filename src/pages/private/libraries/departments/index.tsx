@@ -6,6 +6,8 @@ import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
 import { useUserContext } from '../../../../contexts/UserContext';
 import type { Departments } from '../../../../types/departments';
+import AddDepartmentModal from '../../../../components/modals/departments/add-department-modal';
+import EditDepartmentModal from '../../../../components/modals/departments/edit-department-modal';
 // import AddEditDepartmentModal from '../../../../components/modals/add-edit-Department-modal';
 
 export function DepartmentsPage({ departments }) {
@@ -17,37 +19,27 @@ export function DepartmentsPage({ departments }) {
   //   const [departments, setdepartments] = useState<departments[]>([]);
 
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  const [IsLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [editingDepartment, setEditingDepartment] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  const [scrollUp, setScrollUp] = useState(false);
 
   const handleAdd = () => {
     setEditingDepartment(null);
-    setIsModalOpen(true);
+    setAddModalOpen(true);
   };
 
   const handleEdit = (department: Departments) => {
     setEditingDepartment(department);
-    setIsModalOpen(true);
+    setEditModalOpen(true);
   };
-
-  //   const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
-  //     if (editingDepartment) {
-  //       const updated: Asset = {
-  //         ...editingDepartment,
-  //         ...data,
-  //         updatedAt: new Date().toISOString(),
-  //       };
-  //       onUpdate(updated, editingAsset);
-  //     } else {
-  //       console.log('asd');
-  //     }
-  //     setModalOpen(false);
-  //   };
 
   const handleDeleteConfirm = () => {
     console.log('delete');
@@ -201,21 +193,43 @@ export function DepartmentsPage({ departments }) {
           tableName="departments"
           columns={columns}
           data={departments}
+          page={1}
+          setPage={() => {}}
           keyExtractor={(asset) => asset.id}
           emptyMessage="No departments found"
           emptyIcon={<Search size={28} style={{ opacity: 0.3 }} />}
+          isLoading={isLoading}
+          pagination={() => {}}
         />
       </div>
 
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingDepartment ? 'Edit Department' : 'Add New Department'}
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        title="Add New Department"
+        scrollUp={scrollUp}
       >
-        <div>
-          <input />
-        </div>
-        {/* <AddEditDepartmentModal setIsLoading={setIsLoading} onClose={() => setModalOpen(false)} /> */}
+        <AddDepartmentModal
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setAddModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Department"
+        scrollUp={scrollUp}
+      >
+        <EditDepartmentModal
+          initialData={editingDepartment}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setEditModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
       </Modal>
 
       {/* Delete Confirm Modal */}
