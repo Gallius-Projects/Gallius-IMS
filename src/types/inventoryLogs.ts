@@ -1,13 +1,17 @@
-import type { InventoryAssets } from './assets';
-import type { Accounts } from './accounts';
+import type { AssetsFields } from './assets';
+import type { AccountsFields } from './accounts';
+import type { EmployeesFields } from './employees';
 
 export interface InventoryLogs {
   id: number;
+  actionCode: string;
   activity: string;
-  updatedItem: InventoryAssets;
+  updatedItem: AssetsFields;
   inventoryId: number;
   involvedUserUUID: string;
-  involvedUser: Accounts;
+  involvedUser: AccountsFields & {
+    employee: EmployeesFields;
+  };
   updatedAt: Date;
 }
 

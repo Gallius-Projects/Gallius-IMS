@@ -40,7 +40,7 @@ export function Topbar({ onLogout }: TopbarProps) {
   };
 
   return (
-    <header className="topbar z-100 flex h-16 shrink-0 items-center gap-4 px-6">
+    <header className="topbar z-60 flex h-16 shrink-0 items-center gap-4 px-6">
       <div className="flex w-8 items-center justify-center shadow-md">
         {/* <Box size={16} className="text-white" /> */}
         <img src="/images/GIMS_Logo.png" alt="Gallius Logo" />

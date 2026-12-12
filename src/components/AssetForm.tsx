@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Asset } from '../types/asset';
 import { CATEGORY_LIST, STATUS_LIST, CONDITION_LIST } from '../types/asset';
 import SearchableDropdown from './textfields/searchable-dropdown';
-import { Pencil, PencilOff } from 'lucide-react';
+import { Pencil, PencilOff, X } from 'lucide-react';
 import { useUserContext } from '../contexts/UserContext';
 import { useLibrariesContext } from '../contexts/LibrariesContext';
 
@@ -303,7 +303,7 @@ export function AssetForm({
                 className="cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 aria-label="Clear new asset tag"
               >
-                ✕
+                <X />
               </button>
             )}
           </div>

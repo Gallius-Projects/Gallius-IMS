@@ -17,10 +17,10 @@ import { BrandsPage } from './pages/private/libraries/brands';
 import { LocationsPage } from './pages/private/libraries/locations';
 import { SuppliersPage } from './pages/private/libraries/suppliers';
 import { OfficesPage } from './pages/private/libraries/offices';
-import { EmployeesPage } from './pages/private/user-management/employees/page';
-import { PositionsPage } from './pages/private/user-management/positions/page';
-import { RolesPage } from './pages/private/user-management/roles/page';
-import { AccountsPage } from './pages/private/user-management/accounts/page';
+import { EmployeesPage } from './pages/private/user-management/employees';
+import { PositionsPage } from './pages/private/user-management/positions';
+import { RolesPage } from './pages/private/user-management/roles';
+import { AccountsPage } from './pages/private/user-management/accounts';
 
 function App() {
   const { isAuthenticated, setIsAuthenticated, setUser } = useUserContext();

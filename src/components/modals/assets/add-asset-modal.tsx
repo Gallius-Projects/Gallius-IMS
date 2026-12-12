@@ -65,14 +65,14 @@ export default function AddAssetModal({
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.categoryId) e.location = 'Catgory is required';
+    if (!form.categoryId) e.categoryId = 'Category is required';
     if (!form.supplierId) e.supplier = 'Supplier is required';
     if (!form.officeId) e.office = 'Office is required';
     if (!form.locationId) e.location = 'Location is required';
     if (!form.serialNumber.trim()) e.serialNumber = 'Serial number is required';
     if (form.purchasePrice < 0) e.purchasePrice = 'Price is invalid';
-    if (form.datePurchased) e.datePurchased = 'Purchased Date is required';
-    if (form.invoiceNo) e.invoiceNo = 'Invoice Number is required';
+    if (!form.datePurchased) e.datePurchased = 'Purchased Date is required';
+    if (!form.invoiceNo) e.invoiceNo = 'Invoice Number is required';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -83,6 +83,7 @@ export default function AddAssetModal({
     setIsLoading(true);
 
     if (!validate()) return;
+    console.log('asd');
 
     try {
       await axiosInstance.post('/assets/addAsset', { ...form, updatedBy: user.uuid });
@@ -102,20 +103,6 @@ export default function AddAssetModal({
   };
 
   const handleAssetTag = async () => {
-    // if (!formData.categoryId || !formData.officeId || !formData.locationId) {
-    //   setFormError('Please select a tenant, category, and location');
-
-    //   setFormData((prev) => {
-    //     return {
-    //       ...prev,
-    //       newAssetTag: '',
-    //     };
-    //   });
-    //   setTimeout(() => {
-    //     setFormError('');
-    //   }, 8000);
-    //   return;
-    // }
     if (form.categoryId && form.officeId && form.locationId && form.isNew) {
       const params = {
         officeId: form.officeId,
@@ -126,7 +113,6 @@ export default function AddAssetModal({
       const response = await axiosInstance.get('/assets/generateAssetTag', {
         params,
       });
-
       const generatedAssetTag = response.data;
       setForm((prev) => ({
         ...prev,
@@ -159,7 +145,7 @@ export default function AddAssetModal({
       <div className="grid gap-4">
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             Asset Name *
@@ -178,7 +164,7 @@ export default function AddAssetModal({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Category *
@@ -202,7 +188,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Brand
@@ -223,7 +209,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Supplier *
@@ -247,7 +233,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Tenant *
@@ -268,7 +254,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Location *
@@ -289,7 +275,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Status *
@@ -313,7 +299,7 @@ export default function AddAssetModal({
 
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             New / Old *
@@ -356,7 +342,7 @@ export default function AddAssetModal({
 
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             New Asset Tag{' '}
@@ -399,7 +385,7 @@ export default function AddAssetModal({
                   className="cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   aria-label="Clear new asset tag"
                 >
-                  ✕
+                  <X />
                 </button>
               )}
             </div>
@@ -407,7 +393,7 @@ export default function AddAssetModal({
         </div>
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             Old Asset Tag
@@ -423,7 +409,7 @@ export default function AddAssetModal({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Hostname
@@ -437,7 +423,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Serial Number *
@@ -452,7 +438,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Purchase Price
@@ -469,7 +455,7 @@ export default function AddAssetModal({
           {/*  Date Purchased */}
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Purchase Date *
@@ -498,7 +484,7 @@ export default function AddAssetModal({
                   className="absolute top-1/2 right-10 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   aria-label="Clear date"
                 >
-                  ✕
+                  <X />
                 </button>
               )}
             </div>
@@ -506,7 +492,7 @@ export default function AddAssetModal({
 
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Deployed By
@@ -526,7 +512,7 @@ export default function AddAssetModal({
           {/*  Date Purchased */}
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Date Deployed
@@ -555,7 +541,7 @@ export default function AddAssetModal({
                   className="absolute top-1/2 right-10 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   aria-label="Clear date"
                 >
-                  ✕
+                  <X />
                 </button>
               )}
             </div>
@@ -563,7 +549,7 @@ export default function AddAssetModal({
 
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Assigned To
@@ -581,7 +567,7 @@ export default function AddAssetModal({
           </div>
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Invoice No *
@@ -598,7 +584,7 @@ export default function AddAssetModal({
           {/* Warranty Expiry */}
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Warranty Expiry *
@@ -627,7 +613,7 @@ export default function AddAssetModal({
                   className="absolute top-1/2 right-10 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   aria-label="Clear date"
                 >
-                  ✕
+                  <X />
                 </button>
               )}
             </div>
@@ -635,7 +621,7 @@ export default function AddAssetModal({
 
           <div>
             <label
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-xs font-bold tracking-wider uppercase"
               style={{ color: 'var(--text-secondary)' }}
             >
               Asset Condition *
@@ -659,7 +645,7 @@ export default function AddAssetModal({
 
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             Description
@@ -675,7 +661,7 @@ export default function AddAssetModal({
 
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             Remarks

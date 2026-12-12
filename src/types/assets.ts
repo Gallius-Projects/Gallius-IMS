@@ -25,7 +25,7 @@ interface Employees {
   };
 }
 
-export interface InventoryAssets {
+export interface AssetsFields {
   id: number;
   name: string;
   oldAssetTag: string;
@@ -54,15 +54,15 @@ export interface InventoryAssets {
   deployedById?: number | null;
   deployedBy?: Employees | null;
   warrantyExpiry: Date | null;
-  createdAt: Date | null;
   updatedBy: string;
-  inventoryLogs: InventoryLogs;
   description: string | null;
   remarks: string | null;
+  createdAt: Date;
+  inventoryLogs: InventoryLogs;
 }
 
 export type AssetFormData = Omit<
-  InventoryAssets,
+  AssetsFields,
   | 'id'
   | 'category'
   | 'brand'

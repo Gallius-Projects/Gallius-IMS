@@ -1,12 +1,17 @@
-export interface Positions {
+import type { AdminLogs } from './adminLogs';
+import type { DepartmentsFields } from './departments';
+
+export interface PositionsFields {
   id: number;
   name: string;
   departmentId: number;
-  department: {
-    id: number;
-    name: string;
-    abbreviation: string;
-  };
+  department: DepartmentsFields;
+  createdAt: Date;
+  updatedAt: Date;
+  adminLogs: AdminLogs;
 }
 
-export type PositionFormData = Omit<Positions, 'id' | 'department'>;
+export type PositionFormData = Omit<
+  PositionsFields,
+  'id' | 'department' | 'createdAt' | 'adminLogs'
+>;

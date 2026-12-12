@@ -1,59 +1,48 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
+import type { BrandsFields } from '../../../../types/brands';
+import EditBrandModal from '../../../../components/modals/libraries/brands/edit-brand-modal';
+import AddBrandModal from '../../../../components/modals/libraries/brands/add-brand-modal';
+import dayjs from 'dayjs';
 import { useUserContext } from '../../../../contexts/UserContext';
-import type { Brands } from '../../../../types/brands';
-// import AddEditBrandModal from '../../../../components/modals/add-edit-Brand-modal';
+import axiosInstance from '../../../../utils/axiosInstance';
 
-export function BrandsPage({ brands }) {
-  const navigate = useNavigate();
-
+export function BrandsPage() {
   const { isAuthenticated } = useUserContext();
 
-  // Data states
-  //   const [brands, setBrands] = useState<Brands[]>([]);
+  const [brands, setBrands] = useState<BrandsFields>([]);
 
   const [search, setSearch] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  const [IsLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const [editingBrand, setEditingBrand] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  const [scrollUp, setScrollUp] = useState(false);
 
   const handleAdd = () => {
     setEditingBrand(null);
-    setIsModalOpen(true);
+    setAddModalOpen(true);
   };
 
-  const handleEdit = (brand: Brands) => {
+  const handleEdit = (brand: BrandsFields) => {
     setEditingBrand(brand);
-    setIsModalOpen(true);
+    setEditModalOpen(true);
   };
-
-  //   const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
-  //     if (editingBrand) {
-  //       const updated: Asset = {
-  //         ...editingBrand,
-  //         ...data,
-  //         updatedAt: new Date().toISOString(),
-  //       };
-  //       onUpdate(updated, editingAsset);
-  //     } else {
-  //       console.log('asd');
-  //     }
-  //     setModalOpen(false);
-  //   };
 
   const handleDeleteConfirm = () => {
     console.log('delete');
   };
 
-  const columns: Column<Brands>[] = [
+  const columns: Column<BrandsFields>[] = [
     {
       key: 'name',
       header: 'Brand Name',
@@ -71,7 +60,7 @@ export function BrandsPage({ brands }) {
       render: (brand) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {brand.createdAt.toString()}
+            {dayjs(brand.createdAt).format('YYYY-MM-DD HH:mm:ss A')}
           </p>
         </div>
       ),
@@ -103,6 +92,38 @@ export function BrandsPage({ brands }) {
     },
   ];
 
+  const fetchBrands = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await axiosInstance.get('/libraries/getAllBrands', {
+        params: {
+          search,
+        },
+      });
+
+      setBrands(response.data);
+    } catch (err: { message: string } | unknown) {
+      console.error('Fetch Brands error:', err);
+      setError(
+        (err as { message: string }).message ||
+          'Could not connect to the database. Make sure MySQL is running.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [search]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const delayDebounceFn = setTimeout(() => {
+        fetchBrands();
+      }, 300); // Debounce search
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [fetchBrands, isAuthenticated]);
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -116,60 +137,6 @@ export function BrandsPage({ brands }) {
           Add Brand
         </button>
       </div>
-
-      {/* Filters */}
-      {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">
-        <div className="relative flex-1 border-2">
-          <Search
-            size={15}
-            className="absolute top-1/2 left-3 -translate-y-1/2"
-            style={{ color: 'var(--text-muted)' }}
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="form-input pl-9"
-            placeholder="Search by name, tag, serial, assignee..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter size={14} style={{ color: 'var(--text-muted)' }} />
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-32"
-          >
-            <option value="">All Status</option>
-            {STATUS_LIST.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select
-            value={brandFilter}
-            onChange={(e) => {
-              setbrandFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-36"
-          >
-            <option value="">All Brands</option>
-            {brands.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div> */}
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
@@ -199,14 +166,34 @@ export function BrandsPage({ brands }) {
       </div>
 
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingBrand ? 'Edit brand' : 'Add New brand'}
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        title="Add New Brand"
+        size="sm"
+        scrollUp={scrollUp}
       >
-        <div>
-          <input />
-        </div>
-        {/* <AddEditbrandModal setIsLoading={setIsLoading} onClose={() => setModalOpen(false)} /> */}
+        <AddBrandModal
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setAddModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Brand"
+        size="sm"
+        scrollUp={scrollUp}
+      >
+        <EditBrandModal
+          initialData={editingBrand}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setEditModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
       </Modal>
 
       {/* Delete Confirm Modal */}
@@ -215,6 +202,7 @@ export function BrandsPage({ brands }) {
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

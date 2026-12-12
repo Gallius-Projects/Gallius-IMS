@@ -1,42 +1,42 @@
 'use client';
 
 import { createContext, useContext, useState } from 'react';
-import type { Categories } from '../types/categories';
-import type { Brands } from '../types/brands';
-import type { Locations } from '../types/locations';
-import type { Suppliers } from '../types/suppliers';
-import type { Offices } from '../types/offices';
-import type { Employees } from '../types/employees';
-import type { Departments } from '../types/departments';
-import type { Positions } from '../types/positions';
-import type { Roles } from '../types/roles';
+import type { CategoriesFields } from '../types/categories';
+import type { BrandsFields } from '../types/brands';
+import type { LocationsFields } from '../types/locations';
+import type { SuppliersFields } from '../types/suppliers';
+import type { OfficesFields } from '../types/offices';
+import type { EmployeesFields } from '../types/employees';
+import type { DepartmentsFields } from '../types/departments';
+import type { PositionsFields } from '../types/positions';
+import type { RolesFields } from '../types/roles';
+import type { AccountsFields } from '../types/accounts';
+import type { AssetsFields } from '../types/assets';
 import axiosInstance from '../utils/axiosInstance';
-import type { Accounts } from '../types/accounts';
-import type { InventoryAssets } from '../types/assets';
 
 const LibrariesContext = createContext<{
-  assets: InventoryAssets[];
-  setAssets: React.Dispatch<React.SetStateAction<InventoryAssets[]>>;
-  categories: Categories[];
-  setCategories: React.Dispatch<React.SetStateAction<Categories[]>>;
-  brands: Brands[];
-  setBrands: React.Dispatch<React.SetStateAction<Brands[]>>;
-  locations: Locations[];
-  setLocations: React.Dispatch<React.SetStateAction<Locations[]>>;
-  suppliers: Suppliers[];
-  setSuppliers: React.Dispatch<React.SetStateAction<Suppliers[]>>;
-  offices: Offices[];
-  setOffices: React.Dispatch<React.SetStateAction<Offices[]>>;
-  accounts: Accounts[];
-  setAccounts: React.Dispatch<React.SetStateAction<Accounts[]>>;
-  employees: Employees[];
-  setEmployees: React.Dispatch<React.SetStateAction<Employees[]>>;
-  departments: Departments[];
-  setDepartments: React.Dispatch<React.SetStateAction<Departments[]>>;
-  positions: Positions[];
-  setPositions: React.Dispatch<React.SetStateAction<Positions[]>>;
-  roles: Roles[];
-  setRoles: React.Dispatch<React.SetStateAction<Roles[]>>;
+  assets: AssetsFields[];
+  setAssets: React.Dispatch<React.SetStateAction<AssetsFields[]>>;
+  categories: CategoriesFields[];
+  setCategories: React.Dispatch<React.SetStateAction<CategoriesFields[]>>;
+  brands: BrandsFields[];
+  setBrands: React.Dispatch<React.SetStateAction<BrandsFields[]>>;
+  locations: LocationsFields[];
+  setLocations: React.Dispatch<React.SetStateAction<LocationsFields[]>>;
+  suppliers: SuppliersFields[];
+  setSuppliers: React.Dispatch<React.SetStateAction<SuppliersFields[]>>;
+  offices: OfficesFields[];
+  setOffices: React.Dispatch<React.SetStateAction<OfficesFields[]>>;
+  accounts: AccountsFields[];
+  setAccounts: React.Dispatch<React.SetStateAction<AccountsFields[]>>;
+  employees: EmployeesFields[];
+  setEmployees: React.Dispatch<React.SetStateAction<EmployeesFields[]>>;
+  departments: DepartmentsFields[];
+  setDepartments: React.Dispatch<React.SetStateAction<DepartmentsFields[]>>;
+  positions: PositionsFields[];
+  setPositions: React.Dispatch<React.SetStateAction<PositionsFields[]>>;
+  roles: RolesFields[];
+  setRoles: React.Dispatch<React.SetStateAction<RolesFields[]>>;
 
   fetchCategories: () => Promise<void>;
   fetchBrands: () => Promise<void>;
@@ -52,17 +52,17 @@ const LibrariesContext = createContext<{
 } | null>(null);
 
 export const LibrariesProvider = ({ children }: { children: React.ReactNode }) => {
-  const [assets, setAssets] = useState<InventoryAssets[]>([]);
-  const [categories, setCategories] = useState<Categories[]>([]);
-  const [brands, setBrands] = useState<Brands[]>([]);
-  const [locations, setLocations] = useState<Locations[]>([]);
-  const [suppliers, setSuppliers] = useState<Suppliers[]>([]);
-  const [offices, setOffices] = useState<Offices[]>([]);
-  const [employees, setEmployees] = useState<Employees[]>([]);
-  const [accounts, setAccounts] = useState<Accounts[]>([]);
-  const [departments, setDepartments] = useState<Departments[]>([]);
-  const [positions, setPositions] = useState<Positions[]>([]);
-  const [roles, setRoles] = useState<Roles[]>([]);
+  const [assets, setAssets] = useState<AssetsFields[]>([]);
+  const [categories, setCategories] = useState<CategoriesFields[]>([]);
+  const [brands, setBrands] = useState<BrandsFields[]>([]);
+  const [locations, setLocations] = useState<LocationsFields[]>([]);
+  const [suppliers, setSuppliers] = useState<SuppliersFields[]>([]);
+  const [offices, setOffices] = useState<OfficesFields[]>([]);
+  const [employees, setEmployees] = useState<EmployeesFields[]>([]);
+  const [accounts, setAccounts] = useState<AccountsFields[]>([]);
+  const [departments, setDepartments] = useState<DepartmentsFields[]>([]);
+  const [positions, setPositions] = useState<PositionsFields[]>([]);
+  const [roles, setRoles] = useState<RolesFields[]>([]);
 
   // Generic fetch handler
   const fetchLibrary = async <T,>(
@@ -80,26 +80,30 @@ export const LibrariesProvider = ({ children }: { children: React.ReactNode }) =
 
   // Individual fetch functions
   const fetchCategories = () =>
-    fetchLibrary<Categories>('/libraries/getAllCategories', setCategories);
+    fetchLibrary<CategoriesFields>('/libraries/getAllCategories', setCategories);
 
-  const fetchBrands = () => fetchLibrary<Brands>('/libraries/getAllBrands', setBrands);
+  const fetchBrands = () => fetchLibrary<BrandsFields>('/libraries/getAllBrands', setBrands);
 
-  const fetchLocations = () => fetchLibrary<Locations>('/libraries/getAllLocations', setLocations);
+  const fetchLocations = () =>
+    fetchLibrary<LocationsFields>('/libraries/getAllLocations', setLocations);
 
-  const fetchSuppliers = () => fetchLibrary<Suppliers>('/libraries/getAllSuppliers', setSuppliers);
+  const fetchSuppliers = () =>
+    fetchLibrary<SuppliersFields>('/libraries/getAllSuppliers', setSuppliers);
 
-  const fetchOffices = () => fetchLibrary<Offices>('/libraries/getAllOffices', setOffices);
+  const fetchOffices = () => fetchLibrary<OfficesFields>('/libraries/getAllOffices', setOffices);
 
   const fetchDepartments = () =>
-    fetchLibrary<Departments>('/libraries/getAllDepartments', setDepartments);
+    fetchLibrary<DepartmentsFields>('/libraries/getAllDepartments', setDepartments);
 
-  const fetchPositions = () => fetchLibrary<Positions>('/positions/getAllPositions', setPositions);
+  const fetchPositions = () =>
+    fetchLibrary<PositionsFields>('/positions/getAllPositions', setPositions);
 
-  const fetchEmployees = () => fetchLibrary<Employees>('/employees/getAllEmployees', setEmployees);
+  const fetchEmployees = () =>
+    fetchLibrary<EmployeesFields>('/employees/getAllEmployees', setEmployees);
 
-  const fetchAccounts = () => fetchLibrary<Accounts>('/accounts/getAllAccounts', setAccounts);
+  const fetchAccounts = () => fetchLibrary<AccountsFields>('/accounts/getAllAccounts', setAccounts);
 
-  const fetchRoles = () => fetchLibrary<Roles>('/roles/getAllRoles', setRoles);
+  const fetchRoles = () => fetchLibrary<RolesFields>('/roles/getAllRoles', setRoles);
 
   const fetchAssets = async () => {
     try {

@@ -1,59 +1,49 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
 import { useUserContext } from '../../../../contexts/UserContext';
-import type { Categories } from '../../../../types/categories';
-import AddEditCategoryModal from '../../../../components/modals/categories/add-edit-category-modal';
+import type { CategoriesFields } from '../../../../types/categories';
+import AddCategoryModal from '../../../../components/modals/libraries/categories/add-category-modal';
+import EditCategoryModal from '../../../../components/modals/libraries/categories/edit-category-modal';
+import dayjs from 'dayjs';
+import axiosInstance from '../../../../utils/axiosInstance';
 
-export function CategoriesPage({ categories }) {
-  const navigate = useNavigate();
-
+export function CategoriesPage() {
   const { isAuthenticated } = useUserContext();
-
-  // Data states
-  //   const [categories, setCategories] = useState<Categories[]>([]);
+  const [categories, setCategories] = useState<CategoriesFields>([]);
 
   const [search, setSearch] = useState('');
+
+  const [page, setPage] = useState(1);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  const [IsLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const [editingCategory, setEditingCategory] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  const [scrollUp, setScrollUp] = useState(false);
 
   const handleAdd = () => {
     setEditingCategory(null);
-    setIsModalOpen(true);
+    setAddModalOpen(true);
   };
 
-  const handleEdit = (category: Categories) => {
+  const handleEdit = (category: CategoriesFields) => {
     setEditingCategory(category);
-    setIsModalOpen(true);
+    setEditModalOpen(true);
   };
-
-  //   const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
-  //     if (editingCategory) {
-  //       const updated: Asset = {
-  //         ...editingCategory,
-  //         ...data,
-  //         updatedAt: new Date().toISOString(),
-  //       };
-  //       onUpdate(updated, editingAsset);
-  //     } else {
-  //       console.log('asd');
-  //     }
-  //     setModalOpen(false);
-  //   };
 
   const handleDeleteConfirm = () => {
     console.log('delete');
   };
 
-  const columns: Column<Categories>[] = [
+  const columns: Column<CategoriesFields>[] = [
     {
       key: 'name',
       header: 'Category Name',
@@ -80,7 +70,7 @@ export function CategoriesPage({ categories }) {
       render: (category) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {category.createdAt.toString()}
+            {dayjs(category.createdAt).format('YYYY-MM-DD HH:mm:ss A')}
           </p>
         </div>
       ),
@@ -112,6 +102,38 @@ export function CategoriesPage({ categories }) {
     },
   ];
 
+  const fetchCategories = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await axiosInstance.get('/libraries/getAllCategories', {
+        params: {
+          search,
+        },
+      });
+
+      setCategories(response.data);
+    } catch (err: { message: string } | unknown) {
+      console.error('Fetch Categories error:', err);
+      setError(
+        (err as { message: string }).message ||
+          'Could not connect to the database. Make sure MySQL is running.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [search]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const delayDebounceFn = setTimeout(() => {
+        fetchCategories();
+      }, 300); // Debounce search
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [fetchCategories, isAuthenticated]);
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -125,61 +147,6 @@ export function CategoriesPage({ categories }) {
           Add Category
         </button>
       </div>
-
-      {/* Filters */}
-      {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">
-        <div className="relative flex-1 border-2">
-          <Search
-            size={15}
-            className="absolute top-1/2 left-3 -translate-y-1/2"
-            style={{ color: 'var(--text-muted)' }}
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="form-input pl-9"
-            placeholder="Search by name, tag, serial, assignee..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter size={14} style={{ color: 'var(--text-muted)' }} />
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-32"
-          >
-            <option value="">All Status</option>
-            {STATUS_LIST.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select
-            value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-36"
-          >
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div> */}
-
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 dark:text-slate-500">
@@ -194,7 +161,6 @@ export function CategoriesPage({ categories }) {
           />
         </div>
       </div>
-
       {/* Table */}
       <div className="card overflow-hidden">
         <TableTemplate
@@ -206,21 +172,42 @@ export function CategoriesPage({ categories }) {
           emptyIcon={<Search size={28} style={{ opacity: 0.3 }} />}
         />
       </div>
-
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingCategory ? 'Edit Category' : 'Add New Category'}
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        title="Add New Category"
+        size="sm"
+        scrollUp={scrollUp}
       >
-        <AddEditCategoryModal setIsLoading={setIsLoading} onClose={() => setModalOpen(false)} />
+        <AddCategoryModal
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setAddModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
       </Modal>
-
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Category"
+        size="sm"
+        scrollUp={scrollUp}
+      >
+        <EditCategoryModal
+          initialData={editingCategory}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setEditModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
       {/* Delete Confirm Modal */}
       <Modal
         isOpen={!!deleteConfirmId}
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

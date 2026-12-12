@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export default function SearchableDropdown({
@@ -21,9 +21,8 @@ export default function SearchableDropdown({
   const [search, setSearch] = useState('');
   const [showOptions, setShowOptions] = useState(false);
 
-  const filteredItems = data?.filter((item: unknown) => {
-    const itemName =
-      `${item?.name || item?.value || `${item?.firstName} ${item?.lastName}`}`.toLowerCase();
+  const filteredItems = data?.filter((item: string) => {
+    const itemName = item?.name.toLowerCase();
 
     return itemName.includes(search.toLowerCase());
   });
@@ -84,7 +83,7 @@ export default function SearchableDropdown({
               className="cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               aria-label="Clear category"
             >
-              ✕
+              <X />
             </button>
           )}
           <button

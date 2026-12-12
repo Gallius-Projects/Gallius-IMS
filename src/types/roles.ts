@@ -1,4 +1,6 @@
-export interface Roles {
+import type { AccountLogs } from './accountLogs';
+
+export interface RolesFields {
   id: number;
   role: string;
   allowGradingSystem: boolean;
@@ -27,6 +29,8 @@ export interface Roles {
   allowLibrariesAdd: boolean;
   allowLibrariesEdit: boolean;
   allowLibrariesDelete: boolean;
+  createdAt: Date;
+  accountLogs: AccountLogs;
 }
 
-export type RoleFormData = Omit<Roles, 'id'>;
+export type RoleFormData = Omit<RolesFields, 'id' | 'createdAt' | 'accountLogs'>;

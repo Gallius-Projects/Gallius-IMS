@@ -14,7 +14,8 @@
   --bg-sidebar: #f9fafb;
   --bg-topbar: #ffffff;
   --text-primary: #111827;
-  --text-secondary: #374151;
+  /* --text-secondary: #374151; */
+  --text-secondary: #62748e;
   --text-muted: #6b7280;
   --border: #e5e7eb;
   --border-subtle: #f3f4f6;
@@ -36,7 +37,8 @@
   --bg-sidebar: #0f1e2d;
   --bg-topbar: #0f1e2d;
   --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
+  /* --text-secondary: #cbd5e1; */
+  --text-secondary: #90a1b9;
   --text-muted: #8fa3b8;
   --border: #1e3448;
   --border-subtle: #162535;

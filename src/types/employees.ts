@@ -1,4 +1,7 @@
-export interface Employees {
+import type { AccountLogs } from './accountLogs';
+import type { AccountsFields } from './accounts';
+
+export interface EmployeesFields {
   id: number;
   employeeId: string;
   firstName: string;
@@ -18,12 +21,12 @@ export interface Employees {
     name: string;
   };
   status: boolean;
-  accounts: {
-    uuid: string;
-  };
+  accounts: AccountsFields;
+  createdAt: Date;
+  accountLogs: AccountLogs;
 }
 
 export type EmployeeFormData = Omit<
-  Employees,
-  'id' | 'accounts' | 'office' | 'department' | 'position'
+  EmployeesFields,
+  'id' | 'accounts' | 'office' | 'department' | 'position' | 'createdAt' | 'accountLogs'
 >;

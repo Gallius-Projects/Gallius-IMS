@@ -1,34 +1,35 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
-import axiosInstance from '../../../utils/axiosInstance';
-import { useEffect, useState } from 'react';
-import type { DepartmentFormData } from '../../../types/departments';
-import { useLibrariesContext } from '../../../contexts/LibrariesContext';
+import axiosInstance from '../../../../utils/axiosInstance';
+import { useState } from 'react';
+import type { CategoryFormData } from '../../../../types/categories';
+import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 
-interface AddDepartmentProps {
+interface AddCategoryProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   handleClose: () => void;
   scrollUp: () => void;
 }
 
-export default function AddDepartmentModal({
+export default function AddCategoryModal({
   isLoading,
   setIsLoading,
   handleClose,
   scrollUp,
-}: AddDepartmentProps) {
-  const { fetchDepartments } = useLibrariesContext();
+}: AddCategoryProps) {
+  const { fetchCategories } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
-  const [form, setForm] = useState<DepartmentFormData>({
+  const [form, setForm] = useState<CategoryFormData>({
     name: '',
     abbreviation: '',
+    quantity: null,
   });
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Department is required';
+    if (!form.name.trim()) e.name = 'Category is required';
     if (!form.abbreviation.trim()) e.abbreviation = 'Abbreviation is required';
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -42,20 +43,21 @@ export default function AddDepartmentModal({
     if (!validate()) return;
 
     try {
-      await axiosInstance.post('/assets/addDepartment', form);
+      await axiosInstance.post('/assets/addCategory', form);
 
-      const reloadDepartments = async () => {
+      handleClose();
+
+      const reloadCategories = async () => {
         try {
-          await Promise.all([fetchDepartments()]);
+          await Promise.all([fetchCategories()]);
         } catch (error) {
           console.error('Failed to load asset form libraries:', error);
         }
       };
 
-      reloadDepartments();
-      handleClose();
+      reloadCategories();
     } catch (err: { message: string } | unknown) {
-      setFormError((err as { message: string }).message || 'Failed to save department');
+      setFormError((err as { message: string }).message || 'Failed to save category');
 
       scrollUp?.();
     } finally {
@@ -72,20 +74,20 @@ export default function AddDepartmentModal({
         </div>
       )}
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-2 gap-4">
         {/* Name */}
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Department Name *
+            Category Name *
           </label>
           <input
             className="form-input mb-2"
             type="text"
             required
-            placeholder="e.g. Information Technology"
+            placeholder="e.g. Monitor"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
@@ -95,7 +97,7 @@ export default function AddDepartmentModal({
         {/* Abbreviation */}
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             Abbreviation *
@@ -104,13 +106,31 @@ export default function AddDepartmentModal({
             className="form-input mb-2"
             type="text"
             required
-            placeholder="e.g. IT"
+            placeholder="e.g. MON"
             value={form.abbreviation}
-            onChange={(e) => setForm({ ...form, abbreviation: e.target.value })}
+            onChange={(e) => setForm({ ...form, abbreviation: e.target.value.toUpperCase() })}
           />
           {errors?.abbreviation && (
             <p className="mt-0.5 text-xs text-red-500">{errors?.abbreviation}</p>
           )}
+        </div>
+
+        {/* Quantity */}
+        <div>
+          <label
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Quantity
+          </label>
+          <input
+            className="form-input mb-2"
+            type="number"
+            placeholder="e.g. 1"
+            value={form.quantity}
+            onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+          />
+          {errors?.quantity && <p className="mt-0.5 text-xs text-red-500">{errors?.quantity}</p>}
         </div>
       </div>
 
@@ -137,7 +157,7 @@ export default function AddDepartmentModal({
               Saving...
             </>
           ) : (
-            'Save Department'
+            'Save Category'
           )}
         </button>
       </div>

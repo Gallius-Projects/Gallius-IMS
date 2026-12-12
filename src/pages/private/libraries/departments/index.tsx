@@ -1,28 +1,27 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
+import type { DepartmentsFields } from '../../../../types/departments';
+import AddDepartmentModal from '../../../../components/modals/libraries/departments/add-department-modal';
+import EditDepartmentModal from '../../../../components/modals/libraries/departments/edit-department-modal';
+import dayjs from 'dayjs';
 import { useUserContext } from '../../../../contexts/UserContext';
-import type { Departments } from '../../../../types/departments';
-import AddDepartmentModal from '../../../../components/modals/departments/add-department-modal';
-import EditDepartmentModal from '../../../../components/modals/departments/edit-department-modal';
+import axiosInstance from '../../../../utils/axiosInstance';
 // import AddEditDepartmentModal from '../../../../components/modals/add-edit-Department-modal';
 
-export function DepartmentsPage({ departments }) {
-  const navigate = useNavigate();
-
+export function DepartmentsPage() {
   const { isAuthenticated } = useUserContext();
 
-  // Data states
-  //   const [departments, setdepartments] = useState<departments[]>([]);
+  const [departments, setDepartments] = useState<DepartmentsFields>([]);
 
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const [editingDepartment, setEditingDepartment] = useState(null);
 
@@ -36,7 +35,7 @@ export function DepartmentsPage({ departments }) {
     setAddModalOpen(true);
   };
 
-  const handleEdit = (department: Departments) => {
+  const handleEdit = (department: DepartmentsFields) => {
     setEditingDepartment(department);
     setEditModalOpen(true);
   };
@@ -45,7 +44,7 @@ export function DepartmentsPage({ departments }) {
     console.log('delete');
   };
 
-  const columns: Column<Departments>[] = [
+  const columns: Column<DepartmentsFields>[] = [
     {
       key: 'name',
       header: 'Department Name',
@@ -72,7 +71,7 @@ export function DepartmentsPage({ departments }) {
       render: (department) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {department.createdAt.toString()}
+            {dayjs(department.createdAt).format('YYYY-MM-DD HH:mm:ss A')}
           </p>
         </div>
       ),
@@ -103,6 +102,38 @@ export function DepartmentsPage({ departments }) {
       ),
     },
   ];
+
+  const fetchDepartments = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await axiosInstance.get('/libraries/getAllDepartments', {
+        params: {
+          search,
+        },
+      });
+
+      setDepartments(response.data);
+    } catch (err: { message: string } | unknown) {
+      console.error('Fetch Categories error:', err);
+      setError(
+        (err as { message: string }).message ||
+          'Could not connect to the database. Make sure MySQL is running.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [search]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const delayDebounceFn = setTimeout(() => {
+        fetchDepartments();
+      }, 300); // Debounce search
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [fetchDepartments, isAuthenticated]);
 
   return (
     <div className="space-y-5">
@@ -207,11 +238,13 @@ export function DepartmentsPage({ departments }) {
         isOpen={addModalOpen}
         onClose={() => setAddModalOpen(false)}
         title="Add New Department"
+        size="sm"
         scrollUp={scrollUp}
       >
         <AddDepartmentModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchDepartments}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -221,12 +254,14 @@ export function DepartmentsPage({ departments }) {
         isOpen={editModalOpen}
         onClose={() => setEditModalOpen(false)}
         title="Edit Department"
+        size="sm"
         scrollUp={scrollUp}
       >
         <EditDepartmentModal
           initialData={editingDepartment}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchDepartments}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -238,6 +273,7 @@ export function DepartmentsPage({ departments }) {
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

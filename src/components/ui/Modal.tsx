@@ -8,16 +8,15 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  size: string;
   scrollUp: boolean;
 }
 
-export function Modal({ isOpen, onClose, title, children, scrollUp }: ModalProps) {
+export function Modal({ isOpen, onClose, title, children, size = 'lg', scrollUp }: ModalProps) {
   // const overlayRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    console.log(scrollUp);
-
     modalRef.current?.scrollTo({
       top: 0,
       behavior: 'smooth',
@@ -37,14 +36,14 @@ export function Modal({ isOpen, onClose, title, children, scrollUp }: ModalProps
   return createPortal(
     <div
       // ref={overlayRef}
-      className="fixed inset-0 z-50 flex h-screen w-screen items-center justify-center p-4"
+      className="fixed inset-0 z-70 flex h-screen w-screen items-center justify-center p-4"
       style={{ backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
       // onClick={(e) => {
       //   if (e.target === overlayRef.current) onClose();
       // }}
     >
       <div
-        className={`card animate-scale-in flex max-h-[85vh] w-full max-w-7xl flex-col border-2 border-white`}
+        className={`card animate-scale-in flex max-h-[75vh] w-full ${size === 'lg' ? 'max-w-7xl' : 'max-w-3xl'} flex-col border-2 border-white`}
         style={{ backgroundColor: 'var(--bg-card)' }}
       >
         {/* Header */}

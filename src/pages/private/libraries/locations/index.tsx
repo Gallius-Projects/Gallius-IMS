@@ -1,59 +1,71 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
+import type { LocationsFields } from '../../../../types/locations';
+import AddLocationModal from '../../../../components/modals/libraries/locations/add-location-modal';
+import EditLocationModal from '../../../../components/modals/libraries/locations/edit-location-modal';
+import dayjs from 'dayjs';
+import axiosInstance from '../../../../utils/axiosInstance';
 import { useUserContext } from '../../../../contexts/UserContext';
-import type { Locations } from '../../../../types/Locations';
-// import AddEditLocationModal from '../../../../components/modals/add-edit-Location-modal';
 
-export function LocationsPage({ locations }) {
-  const navigate = useNavigate();
-
+export function LocationsPage() {
   const { isAuthenticated } = useUserContext();
 
-  // Data states
-  //   const [locations, setLocations] = useState<Locations[]>([]);
+  const [locations, setLocations] = useState<LocationsFields>([]);
 
   const [search, setSearch] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  const [IsLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const [editingLocation, setEditingLocation] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  const [scrollUp, setScrollUp] = useState(false);
 
   const handleAdd = () => {
     setEditingLocation(null);
-    setIsModalOpen(true);
+    setAddModalOpen(true);
   };
 
   const handleEdit = (location: Locations) => {
     setEditingLocation(location);
-    setIsModalOpen(true);
+    setEditModalOpen(true);
   };
-
-  //   const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
-  //     if (editinglocation) {
-  //       const updated: Asset = {
-  //         ...editinglocation,
-  //         ...data,
-  //         updatedAt: new Date().toISOString(),
-  //       };
-  //       onUpdate(updated, editingAsset);
-  //     } else {
-  //       console.log('asd');
-  //     }
-  //     setModalOpen(false);
-  //   };
 
   const handleDeleteConfirm = () => {
     console.log('delete');
   };
 
-  const columns: Column<Locations>[] = [
+  const fetchLocations = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await axiosInstance.get('/libraries/getAllLocations', {
+        params: {
+          search,
+        },
+      });
+
+      setLocations(response.data);
+    } catch (err: { message: string } | unknown) {
+      console.error('Fetch Locations error:', err);
+      setError(
+        (err as { message: string }).message ||
+          'Could not connect to the database. Make sure MySQL is running.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [search]);
+
+  const columns: Column<LocationsFields>[] = [
     {
       key: 'name',
       header: 'Location Name',
@@ -80,7 +92,7 @@ export function LocationsPage({ locations }) {
       render: (location) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {location.createdAt.toString()}
+            {dayjs(location.createdAt).format('YYYY-MM-DD HH:mm:ss A')}
           </p>
         </div>
       ),
@@ -112,6 +124,15 @@ export function LocationsPage({ locations }) {
     },
   ];
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      const delayDebounceFn = setTimeout(() => {
+        fetchLocations();
+      }, 300); // Debounce search
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [fetchLocations, isAuthenticated]);
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -125,7 +146,6 @@ export function LocationsPage({ locations }) {
           Add Location
         </button>
       </div>
-
       {/* Filters */}
       {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">
         <div className="relative flex-1 border-2">
@@ -179,7 +199,6 @@ export function LocationsPage({ locations }) {
           </select>
         </div>
       </div> */}
-
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 dark:text-slate-500">
@@ -194,7 +213,6 @@ export function LocationsPage({ locations }) {
           />
         </div>
       </div>
-
       {/* Table */}
       <div className="card overflow-hidden">
         <TableTemplate
@@ -208,22 +226,41 @@ export function LocationsPage({ locations }) {
       </div>
 
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingLocation ? 'Edit Location' : 'Add New Location'}
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        title="Add New Location"
+        size="sm"
+        scrollUp={scrollUp}
       >
-        <div>
-          <input />
-        </div>
-        {/* <AddEditlocationModal setIsLoading={setIsLoading} onClose={() => setModalOpen(false)} /> */}
+        <AddLocationModal
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setAddModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
       </Modal>
-
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Location"
+        size="sm"
+        scrollUp={scrollUp}
+      >
+        <EditLocationModal
+          initialData={editingLocation}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setEditModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
       {/* Delete Confirm Modal */}
       <Modal
         isOpen={!!deleteConfirmId}
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

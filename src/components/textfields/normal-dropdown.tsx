@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export default function NormalDropdown({
@@ -55,6 +55,19 @@ export default function NormalDropdown({
 
         {/* Clear button */}
         <div className="absolute top-1/2 right-3 flex -translate-y-1/2 gap-2">
+          {value && (
+            <button
+              type="button"
+              onClick={() => {
+                onChange(null);
+              }}
+              className="cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              aria-label="Toggle dropdown"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {

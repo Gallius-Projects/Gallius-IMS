@@ -1,4 +1,6 @@
-export interface Accounts {
+import type { AccountLogs } from './accountLogs';
+
+export interface AccountsFields {
   uuid: string;
   username: string;
   roleId: number | null;
@@ -7,9 +9,11 @@ export interface Accounts {
     role: string;
   };
   status: boolean;
+  createdAt: Date;
+  accountLogs: AccountLogs;
 }
 
-export type AccountsFormData = {
+export type AccountFormData = {
   username: string;
   password: string;
   roleId: number | null;

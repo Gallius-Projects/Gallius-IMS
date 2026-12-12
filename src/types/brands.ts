@@ -1,6 +1,10 @@
-export interface Brands {
+import type { AdminLogs } from './adminLogs';
+
+export interface BrandsFields {
   id: number;
   name: string;
+  createdAt: Date;
+  adminLogs: AdminLogs;
 }
 
-export type BrandFormData = Omit<Brands, 'id'>;
+export type BrandFormData = Omit<BrandsFields, 'id' | 'createdAt' | 'accountLogs'>;

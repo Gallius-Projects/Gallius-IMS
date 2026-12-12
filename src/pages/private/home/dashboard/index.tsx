@@ -24,6 +24,7 @@ import axiosInstance from '../../../../utils/axiosInstance';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import type { InventoryAssets } from '../../../../types/assets';
 import { useUserContext } from '../../../../contexts/UserContext';
+import dayjs from 'dayjs';
 
 const ALL_STATUS_FILTERS: StatusFilter[] = ['All', ...STATUS_LIST];
 
@@ -469,11 +470,9 @@ export function DashboardPage() {
                     </td>
                     <td>{asset?.location?.name}</td>
                     <td>
-                      {new Date(asset?.updatedAt).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
+                      {asset?.inventoryLogs?.updateAt
+                        ? dayjs(asset?.inventoryLogs?.updateAt).format('YYYY-MM-DD HH:mm:ss A')
+                        : '--'}
                     </td>
                   </tr>
                 ))}

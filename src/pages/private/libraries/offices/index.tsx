@@ -1,62 +1,72 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
+import type { OfficesFields } from '../../../../types/offices';
+import AddOfficeModal from '../../../../components/modals/libraries/offices/add-office-modal';
+import EditOfficeModal from '../../../../components/modals/libraries/offices/edit-office-modal';
+import dayjs from 'dayjs';
 import { useUserContext } from '../../../../contexts/UserContext';
-import type { Offices } from '../../../../types/offices';
-// import AddEditofficeModal from '../../../../components/modals/add-edit-office-modal';
+import axiosInstance from '../../../../utils/axiosInstance';
 
-export function OfficesPage({ offices }) {
-  const navigate = useNavigate();
-
+export function OfficesPage() {
   const { isAuthenticated } = useUserContext();
-
-  // Data states
-  //   const [offices, setoffices] = useState<offices[]>([]);
+  const [offices, setOffices] = useState<OfficesFields>([]);
 
   const [search, setSearch] = useState('');
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
 
-  const [IsLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const [editingOffice, setEditingOffice] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  const [scrollUp, setScrollUp] = useState(false);
 
   const handleAdd = () => {
     setEditingOffice(null);
-    setIsModalOpen(true);
+    setAddModalOpen(true);
   };
 
-  const handleEdit = (office: Offices) => {
+  const handleEdit = (office: OfficesFields) => {
     setEditingOffice(office);
-    setIsModalOpen(true);
+    setEditModalOpen(true);
   };
-
-  //   const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
-  //     if (editingoffice) {
-  //       const updated: Asset = {
-  //         ...editingoffice,
-  //         ...data,
-  //         updatedAt: new Date().toISOString(),
-  //       };
-  //       onUpdate(updated, editingAsset);
-  //     } else {
-  //       console.log('asd');
-  //     }
-  //     setModalOpen(false);
-  //   };
 
   const handleDeleteConfirm = () => {
     console.log('delete');
   };
 
-  const columns: Column<Offices>[] = [
+  const fetchOffices = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const response = await axiosInstance.get('/libraries/getAllOffices', {
+        params: {
+          search,
+        },
+      });
+
+      setOffices(response.data);
+    } catch (err: { message: string } | unknown) {
+      console.error('Fetch Offices error:', err);
+      setError(
+        (err as { message: string }).message ||
+          'Could not connect to the database. Make sure MySQL is running.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [search]);
+
+  const columns: Column<OfficesFields>[] = [
     {
       key: 'name',
-      header: 'office Name',
+      header: 'Office Name',
       render: (office) => (
         <div>
           <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
@@ -80,7 +90,7 @@ export function OfficesPage({ offices }) {
       render: (office) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {office.createdAt.toString()}
+            {dayjs(office.createdAt).format('YYYY-MM-DD HH:mm:ss A')}
           </p>
         </div>
       ),
@@ -90,19 +100,19 @@ export function OfficesPage({ offices }) {
       header: 'Actions',
       headerClassName: 'text-center',
       className: 'text-center',
-      render: (asset) => (
+      render: (office) => (
         <div className="flex items-center justify-center gap-2">
           <button
-            onClick={() => handleEdit(asset)}
-            title="Edit asset"
+            onClick={() => handleEdit(office)}
+            title="Edit Office"
             className="table-action-btn cursor-pointer"
           >
             <Pencil size={14} />
           </button>
 
           <button
-            onClick={() => setDeleteConfirmId(asset.id)}
-            title="Delete asset"
+            onClick={() => setDeleteConfirmId(office.id)}
+            title="Delete Office"
             className="table-action-btn delete cursor-pointer"
           >
             <Trash2 size={14} />
@@ -111,6 +121,15 @@ export function OfficesPage({ offices }) {
       ),
     },
   ];
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const delayDebounceFn = setTimeout(() => {
+        fetchOffices();
+      }, 300); // Debounce search
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [fetchOffices, isAuthenticated]);
 
   return (
     <div className="space-y-5">
@@ -125,60 +144,6 @@ export function OfficesPage({ offices }) {
           Add Office
         </button>
       </div>
-
-      {/* Filters */}
-      {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">
-        <div className="relative flex-1 border-2">
-          <Search
-            size={15}
-            className="absolute top-1/2 left-3 -translate-y-1/2"
-            style={{ color: 'var(--text-muted)' }}
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="form-input pl-9"
-            placeholder="Search by name, tag, serial, assignee..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter size={14} style={{ color: 'var(--text-muted)' }} />
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-32"
-          >
-            <option value="">All Status</option>
-            {STATUS_LIST.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select
-            value={officeFilter}
-            onChange={(e) => {
-              setofficeFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-36"
-          >
-            <option value="">All offices</option>
-            {offices.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div> */}
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
@@ -198,24 +163,43 @@ export function OfficesPage({ offices }) {
       {/* Table */}
       <div className="card overflow-hidden">
         <TableTemplate
-          tableName="offices"
+          tableName="Offices"
           columns={columns}
           data={offices}
-          keyExtractor={(asset) => asset.id}
+          keyExtractor={(office) => office.id}
           emptyMessage="No offices found"
           emptyIcon={<Search size={28} style={{ opacity: 0.3 }} />}
         />
       </div>
 
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingOffice ? 'Edit Office' : 'Add New Office'}
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        title="Add New Office"
+        size="sm"
+        scrollUp={scrollUp}
       >
-        <div>
-          <input />
-        </div>
-        {/* <AddEditofficeModal setIsLoading={setIsLoading} onClose={() => setModalOpen(false)} /> */}
+        <AddOfficeModal
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setAddModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Office"
+        size="sm"
+        scrollUp={scrollUp}
+      >
+        <EditOfficeModal
+          initialData={editingOffice}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setEditModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
       </Modal>
 
       {/* Delete Confirm Modal */}
@@ -224,6 +208,7 @@ export function OfficesPage({ offices }) {
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

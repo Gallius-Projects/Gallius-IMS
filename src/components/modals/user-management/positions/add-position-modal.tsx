@@ -1,37 +1,43 @@
-import { AlertCircle, Loader2 } from 'lucide-react';
-import axiosInstance from '../../../utils/axiosInstance';
-import { useEffect, useState } from 'react';
-import type { DepartmentFormData } from '../../../types/departments';
-import { useLibrariesContext } from '../../../contexts/LibrariesContext';
+import { AlertCircle, Loader2, Pencil, PencilOff, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useUserContext } from '../../../../contexts/UserContext';
+import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
+import type { PositionFormData } from '../../../../types/positions';
+import axiosInstance from '../../../../utils/axiosInstance';
+import SearchableDropdown from '../../../textfields/searchable-dropdown';
+import '../../../../App.css';
+import axios from 'axios';
 
-interface EditDepartmentProps {
-  initialData: DepartmentFormData;
+interface AddPositionModalProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   handleClose: () => void;
-  scrollUp: () => void;
+  fetchPositions?: () => void;
+  scrollUp?: () => void;
 }
 
-export default function EditDepartmentModal({
-  initialData,
-  isLoading,
+export default function AddPositionModal({
+  isLoading = false,
   setIsLoading,
   handleClose,
+  fetchPositions = () => {},
   scrollUp,
-}: EditDepartmentProps) {
-  const { fetchDepartments } = useLibrariesContext();
-  const [errors, setErrors] = useState(null);
+}: AddPositionModalProps) {
+  const { user } = useUserContext();
+  const { offices, departments, positions } = useLibrariesContext();
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
 
-  const [form, setForm] = useState({
-    name: initialData?.name ?? '',
-    abbreviation: initialData?.abbreviation ?? '',
+  const [form, setForm] = useState<PositionFormData>({
+    name: '',
+    departmentId: null,
   });
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Department is required';
-    if (!form.abbreviation.trim()) e.abbreviation = 'Abbreviation is required';
+    if (!form.name) e.name = 'Position Name is required';
+    if (!form.departmentId) e.department = 'Department is required';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -44,21 +50,16 @@ export default function EditDepartmentModal({
     if (!validate()) return;
 
     try {
-      await axiosInstance.post('/assets/updateDepartment', form);
-
-      const reloadDepartments = async () => {
-        try {
-          await Promise.all([fetchDepartments()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadDepartments();
+      await axiosInstance.post('/position/addPosition', { ...form, updatedBy: user.uuid });
       handleClose();
-    } catch (err: { message: string } | unknown) {
-      setFormError((err as { message: string }).message || 'Failed to save department');
 
+      fetchPositions();
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setFormError(err.response?.data?.message || 'Failed to add position.');
+      } else {
+        setFormError('An unexpected error occurred.');
+      }
       scrollUp?.();
     } finally {
       setIsLoading(false);
@@ -75,44 +76,42 @@ export default function EditDepartmentModal({
       )}
 
       <div className="grid gap-4">
-        {/* Name */}
-        <div>
+        {/* Position Name */}
+        <div className="grid-cols-2">
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-2 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Department Name *
+            Position Name *
           </label>
           <input
             className="form-input mb-2"
             type="text"
             required
-            placeholder="e.g. Information Technology"
+            placeholder="e.g. IT Specialist"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
-          {errors?.name && <p className="mt-0.5 text-xs text-red-500">{errors?.name}</p>}
         </div>
 
-        {/* Abbreviation */}
+        {/* Department */}
         <div>
           <label
-            className="mb-1 block text-xs font-semibold"
+            className="mb-2 block text-xs font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Abbreviation *
+            Department *
           </label>
-          <input
-            className="form-input mb-2"
-            type="text"
+          <SearchableDropdown
+            label="Department"
+            placeholder="Select Department"
+            data={departments}
+            value={form.departmentId}
+            onChange={(value) => {
+              setForm({ ...form, departmentId: value });
+            }}
             required
-            placeholder="e.g. IT"
-            value={form.abbreviation}
-            onChange={(e) => setForm({ ...form, abbreviation: e.target.value })}
           />
-          {errors?.abbreviation && (
-            <p className="mt-0.5 text-xs text-red-500">{errors?.abbreviation}</p>
-          )}
         </div>
       </div>
 
@@ -139,7 +138,7 @@ export default function EditDepartmentModal({
               Saving...
             </>
           ) : (
-            'Save Department'
+            'Save Changes'
           )}
         </button>
       </div>

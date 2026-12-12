@@ -1,59 +1,80 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
+import type { SuppliersFields } from '../../../../types/suppliers';
+import AddSupplierModal from '../../../../components/modals/libraries/suppliers/add-supplier-modal';
+import EditSupplierModal from '../../../../components/modals/libraries/suppliers/edit-supplier-modal';
+import dayjs from 'dayjs';
 import { useUserContext } from '../../../../contexts/UserContext';
-import type { Suppliers } from '../../../../types/suppliers';
-// import AddEditsupplierModal from '../../../../components/modals/add-edit-supplier-modal';
+import axiosInstance from '../../../../utils/axiosInstance';
 
-export function SuppliersPage({ suppliers }) {
-  const navigate = useNavigate();
-
+export function SuppliersPage() {
   const { isAuthenticated } = useUserContext();
 
-  // Data states
-  //   const [suppliers, setsuppliers] = useState<Suppliers[]>([]);
+  const [suppliers, setSuppliers] = useState<SuppliersFields>([]);
 
   const [search, setSearch] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  const [IsLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [editingSupplier, setEditingSupplier] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  const [error, setError] = useState('');
+
+  const [scrollUp, setScrollUp] = useState(false);
 
   const handleAdd = () => {
     setEditingSupplier(null);
-    setIsModalOpen(true);
+    setAddModalOpen(true);
   };
 
-  const handleEdit = (supplier: Suppliers) => {
+  const handleEdit = (supplier: SuppliersFields) => {
     setEditingSupplier(supplier);
-    setIsModalOpen(true);
+    setEditModalOpen(true);
   };
-
-  //   const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
-  //     if (editingsupplier) {
-  //       const updated: Asset = {
-  //         ...editingsupplier,
-  //         ...data,
-  //         updatedAt: new Date().toISOString(),
-  //       };
-  //       onUpdate(updated, editingAsset);
-  //     } else {
-  //       console.log('asd');
-  //     }
-  //     setModalOpen(false);
-  //   };
 
   const handleDeleteConfirm = () => {
     console.log('delete');
   };
 
-  const columns: Column<Suppliers>[] = [
+  const fetchSuppliers = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const response = await axiosInstance.get('/libraries/getAllSuppliers', {
+        params: {
+          search,
+        },
+      });
+
+      setSuppliers(response.data);
+    } catch (err: { message: string } | unknown) {
+      console.error('Fetch suppliers error:', err);
+      setError(
+        (err as { message: string }).message ||
+          'Could not connect to the database. Make sure MySQL is running.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [search]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const delayDebounceFn = setTimeout(() => {
+        fetchSuppliers();
+      }, 300); // Debounce search
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [fetchSuppliers, isAuthenticated]);
+
+  const columns: Column<SuppliersFields>[] = [
     {
       key: 'name',
       header: 'Supplier Name',
@@ -99,7 +120,7 @@ export function SuppliersPage({ suppliers }) {
       render: (supplier) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {supplier.createdAt.toString()}
+            {dayjs(supplier.createdAt).format('YYYY-MM-DD HH:mm:ss A')}
           </p>
         </div>
       ),
@@ -109,19 +130,19 @@ export function SuppliersPage({ suppliers }) {
       header: 'Actions',
       headerClassName: 'text-center',
       className: 'text-center',
-      render: (asset) => (
+      render: (supplier) => (
         <div className="flex items-center justify-center gap-2">
           <button
-            onClick={() => handleEdit(asset)}
-            title="Edit asset"
+            onClick={() => handleEdit(supplier)}
+            title="Edit supplier"
             className="table-action-btn cursor-pointer"
           >
             <Pencil size={14} />
           </button>
 
           <button
-            onClick={() => setDeleteConfirmId(asset.id)}
-            title="Delete asset"
+            onClick={() => setDeleteConfirmId(supplier.id)}
+            title="Delete supplier"
             className="table-action-btn delete cursor-pointer"
           >
             <Trash2 size={14} />
@@ -144,61 +165,6 @@ export function SuppliersPage({ suppliers }) {
           Add Supplier
         </button>
       </div>
-
-      {/* Filters */}
-      {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">
-        <div className="relative flex-1 border-2">
-          <Search
-            size={15}
-            className="absolute top-1/2 left-3 -translate-y-1/2"
-            style={{ color: 'var(--text-muted)' }}
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="form-input pl-9"
-            placeholder="Search by name, tag, serial, assignee..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter size={14} style={{ color: 'var(--text-muted)' }} />
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-32"
-          >
-            <option value="">All Status</option>
-            {STATUS_LIST.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select
-            value={supplierFilter}
-            onChange={(e) => {
-              setsupplierFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-36"
-          >
-            <option value="">All suppliers</option>
-            {suppliers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div> */}
-
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 dark:text-slate-500">
@@ -213,36 +179,53 @@ export function SuppliersPage({ suppliers }) {
           />
         </div>
       </div>
-
       {/* Table */}
       <div className="card overflow-hidden">
         <TableTemplate
-          tableName="suppliers"
-          columns={columns}
           data={suppliers}
-          keyExtractor={(asset) => asset.id}
+          columns={columns}
+          tableName="suppliers"
+          keyExtractor={(supplier) => supplier.id}
           emptyMessage="No suppliers found"
           emptyIcon={<Search size={28} style={{ opacity: 0.3 }} />}
         />
       </div>
-
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingSupplier ? 'Edit Supplier' : 'Add New Supplier'}
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        title="Add New Supplier"
+        size="sm"
+        scrollUp={scrollUp}
       >
-        <div>
-          <input />
-        </div>
-        {/* <AddEditSupplierModal setIsLoading={setIsLoading} onClose={() => setModalOpen(false)} /> */}
+        <AddSupplierModal
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setAddModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
       </Modal>
-
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Supplier"
+        size="sm"
+        scrollUp={scrollUp}
+      >
+        <EditSupplierModal
+          initialData={editingSupplier}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setEditModalOpen(false)}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
       {/* Delete Confirm Modal */}
       <Modal
         isOpen={!!deleteConfirmId}
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

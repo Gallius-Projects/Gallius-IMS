@@ -1,66 +1,52 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Eye, Pencil, Trash2, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Asset } from '../../../../types/asset';
-import { STATUS_LIST } from '../../../../types/asset';
+import { Plus, Search, Eye, Pencil, Trash2, Filter, X } from 'lucide-react';
 import { StatusBadge, ConditionBadge } from '../../../../components/ui/Badge';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
-import type { InventoryAssets } from '../../../../types/assets';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
+import type { AssetsFields } from '../../../../types/assets';
 import { useUserContext } from '../../../../contexts/UserContext';
 import axiosInstance from '../../../../utils/axiosInstance';
 import type { Pagination } from '../../../../types/pagination';
 import AddItemModal from '../../../../components/modals/assets/add-asset-modal';
 import EditItemModal from '../../../../components/modals/assets/edit-asset-modal';
+import AssetFilterModal from '../../../../components/modals/assets/asset-filter-modal';
 
 interface AssetsPageProps {
-  onAdd: (asset: Asset) => void;
-  onUpdate: (updated: Asset, old: Asset) => void;
+  onAdd: (asset: AssetsFields) => void;
+  onUpdate: (updated: AssetsFields, old: AssetsFields) => void;
   onDelete: (id: string) => void;
 }
 
 const PAGE_SIZE = 10;
 
-export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
+export function AssetsPage({ onDelete }: AssetsPageProps) {
   const navigate = useNavigate();
 
   const { user, isAuthenticated } = useUserContext();
-  const { categories } = useLibrariesContext();
 
   // Data states
-  const [assets, setAssets] = useState<InventoryAssets[]>([]);
+  const [assets, setAssets] = useState<AssetsFields[]>([]);
   const [pagination, setPagination] = useState<Pagination>();
 
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [officeFilter, setOfficeFilter] = useState('all');
   const [page, setPage] = useState(1);
-  const [modalOpen, setModalOpen] = useState(false);
+
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
+  const [openFilter, setOpenFilter] = useState(false);
+
+  const [editingAsset, setEditingAsset] = useState<AssetsFields | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
   const [scrollUp, setScrollUp] = useState(false);
-
-  // const filtered = useMemo(() => {
-  //   return assets.filter((a) => {
-  //     const q = search.toLowerCase();
-  //     const matchSearch =
-  //       !q ||
-  //       a.name.toLowerCase().includes(q) ||
-  //       a.assetTag.toLowerCase().includes(q) ||
-  //       a.serialNumber.toLowerCase().includes(q) ||
-  //       (a.assignedTo ?? '').toLowerCase().includes(q);
-  //     const matchStatus = !statusFilter || a.status === statusFilter;
-  //     const matchCat = !categoryFilter || a.category === categoryFilter;
-  //     return matchSearch && matchStatus && matchCat;
-  //   });
-  // }, [assets, search, statusFilter, categoryFilter]);
 
   // Fetch Items callback
   const fetchAssets = useCallback(async () => {
@@ -75,6 +61,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
           search,
           status: statusFilter,
           categoryId: categoryFilter,
+          officeId: officeFilter,
         },
       });
 
@@ -89,27 +76,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [search, page, statusFilter, categoryFilter]);
-
-  // useEffect(() => {
-  //   const filtered = assets.filter((asset) => {
-  //     const matchesStatus =
-  //       !statusFilter ||
-  //       statusFilter.toLowerCase() === 'all' ||
-  //       asset.status?.toLowerCase() === statusFilter.toLowerCase();
-
-  //     const matchesCategory =
-  //       !categoryFilter ||
-  //       categoryFilter.toLowerCase() === 'all' ||
-  //       asset.categoryId === Number(categoryFilter);
-
-  //     return matchesStatus && matchesCategory;
-  //   });
-
-  //   setFilteredAssets(filtered);
-  // }, [assets, statusFilter, categoryFilter]);
-
-  // console.log({ statusFilter, categoryFilter });
+  }, [search, page, categoryFilter, officeFilter, statusFilter]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -122,32 +89,12 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
 
   const handleAdd = () => {
     setEditingAsset(null);
-    setModalOpen(true);
+    setAddModalOpen(true);
   };
 
-  const handleEdit = (asset: Asset) => {
+  const handleEdit = (asset: AssetsFields) => {
     setEditingAsset(asset);
     setEditModalOpen(true);
-  };
-
-  const handleSave = (data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>) => {
-    if (editingAsset) {
-      const updated: Asset = {
-        ...editingAsset,
-        ...data,
-        updatedAt: new Date().toISOString(),
-      };
-      onUpdate(updated, editingAsset);
-    } else {
-      const newAsset: Asset = {
-        ...data,
-        id: `asset-${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      onAdd(newAsset);
-    }
-    setModalOpen(false);
   };
 
   const handleDeleteConfirm = () => {
@@ -157,7 +104,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
     }
   };
 
-  const assetColumns: Column<Asset>[] = [
+  const assetColumns: Column<AssetsFields>[] = [
     {
       key: 'id',
       header: 'Id',
@@ -288,6 +235,8 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
     },
   ];
 
+  console.log({ categoryFilter, officeFilter, statusFilter });
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -302,111 +251,27 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
         </button>
       </div>
 
-      {/* Filters */}
-      {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">
-        <div className="relative flex-1 border-2">
-          <Search
-            size={15}
-            className="absolute top-1/2 left-3 -translate-y-1/2"
-            style={{ color: 'var(--text-muted)' }}
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="form-input pl-9"
-            placeholder="Search by name, tag, serial, assignee..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter size={14} style={{ color: 'var(--text-muted)' }} />
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-32"
-          >
-            <option value="">All Status</option>
-            {STATUS_LIST.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select
-            value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-36"
-          >
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div> */}
-
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 dark:text-slate-500">
-            <Search className="h-4 w-4" />
-          </div>
-          <input
-            type="text"
-            placeholder="Search hostname, serial #, description, remarks, name..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <Filter className="h-3.5 w-3.5 text-slate-400" />
-            <select
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setPage(1);
+        <div className="flex w-full flex-wrap items-center justify-end gap-4">
+          {(categoryFilter !== 'all' || officeFilter !== 'all' || statusFilter !== 'all') && (
+            <button
+              onClick={() => {
+                setCategoryFilter('all');
+                setOfficeFilter('all');
+                setStatusFilter('all');
               }}
-              className="form-select w-36"
+              className="h-full cursor-pointer"
             >
-              <option value="">All Categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="form-select w-32"
-            >
-              <option value="">All Status</option>
-              {STATUS_LIST.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+              <div className="flex w-full items-center justify-center gap-1">
+                <X className="h-3 w-3 text-slate-400" />
+                <span className="text-[10px]">Clear Filter</span>
+              </div>
+            </button>
+          )}
+          <button onClick={() => setOpenFilter(true)} className="btn-primary shrink-0 bg-amber-200">
+            <Filter className="h-3.5 w-3.5" />
+            Open Filter
+          </button>
         </div>
       </div>
 
@@ -425,17 +290,45 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
         />
       </div>
 
+      {/* Filter Modal */}
+      <Modal
+        isOpen={openFilter}
+        onClose={() => setOpenFilter(false)}
+        title="Asset Filter"
+        size="sm"
+        scrollUp={scrollUp}
+      >
+        <AssetFilterModal
+          isLoading={isLoading}
+          handleClose={() => setOpenFilter(false)}
+          handleSet={(e: {
+            searchTerm: string;
+            selectedStatus: string;
+            selectedCategory: string;
+            selectedOffice: string;
+          }) => {
+            setSearch(e.searchTerm);
+            setStatusFilter(e.selectedStatus);
+            setCategoryFilter(e.selectedCategory);
+            setOfficeFilter(e.selectedOffice);
+
+            setPage(1);
+          }}
+        />
+      </Modal>
+
       {/* Add Modal */}
       <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
         title="Register New Asset"
+        size="lg"
         scrollUp={scrollUp}
       >
         <AddItemModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
-          handleClose={() => setModalOpen(false)}
+          handleClose={() => setAddModalOpen(false)}
           fetchAssets={fetchAssets}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -446,6 +339,7 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
         isOpen={editModalOpen}
         onClose={() => setEditModalOpen(false)}
         title="Edit Asset"
+        size="lg"
         scrollUp={scrollUp}
       >
         <EditItemModal
@@ -463,6 +357,8 @@ export function AssetsPage({ onAdd, onUpdate, onDelete }: AssetsPageProps) {
         isOpen={!!deleteConfirmId}
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
+        size="lg"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
