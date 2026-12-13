@@ -4,8 +4,8 @@ import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
 import type { BrandsFields } from '../../../../types/brands';
-import EditBrandModal from '../../../../components/modals/libraries/brands/edit-brand-modal';
 import AddBrandModal from '../../../../components/modals/libraries/brands/add-brand-modal';
+import EditBrandModal from '../../../../components/modals/libraries/brands/edit-brand-modal';
 import dayjs from 'dayjs';
 import { useUserContext } from '../../../../contexts/UserContext';
 import axiosInstance from '../../../../utils/axiosInstance';
@@ -36,10 +36,6 @@ export function BrandsPage() {
   const handleEdit = (brand: BrandsFields) => {
     setEditingBrand(brand);
     setEditModalOpen(true);
-  };
-
-  const handleDeleteConfirm = () => {
-    console.log('delete');
   };
 
   const columns: Column<BrandsFields>[] = [
@@ -124,6 +120,23 @@ export function BrandsPage() {
     }
   }, [fetchBrands, isAuthenticated]);
 
+  const handleDeleteConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+
+    try {
+      await axiosInstance.delete(`/libraries/deleteBrand/${deleteConfirmId}`);
+
+      fetchBrands();
+      setDeleteConfirmId(null);
+    } catch (err: { message: string } | unknown) {
+      setError((err as { message: string }).message || 'Failed to delete brand');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -175,6 +188,7 @@ export function BrandsPage() {
         <AddBrandModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchBrands}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -191,6 +205,7 @@ export function BrandsPage() {
           initialData={editingBrand}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchBrands}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />

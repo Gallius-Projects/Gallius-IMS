@@ -97,6 +97,17 @@ export function AccountsPage() {
       ),
     },
     {
+      key: 'employee',
+      header: 'Owner',
+      render: (account) => (
+        <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+          {account?.employee
+            ? `${account?.employee?.firstName} ${account?.employee?.lastName}`
+            : '--'}
+        </span>
+      ),
+    },
+    {
       key: 'status',
       header: 'Status',
       render: (account) => <StatusBadge status={account?.status} size="sm" />,
@@ -188,42 +199,6 @@ export function AccountsPage() {
         </div>
       </div>
 
-      {/* <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 dark:text-slate-500">
-            <Search className="h-4 w-4" />
-          </div>
-          <input
-            type="text"
-            placeholder="Search by username..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <Filter className="h-3.5 w-3.5 text-slate-400" />
-          </div>
-
-          <div>
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="form-select w-32"
-            >
-              <option value="">All Status</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-          </div>
-        </div>
-      </div> */}
-
       {/* Table */}
       <div className="card overflow-hidden">
         <TableTemplate
@@ -265,6 +240,7 @@ export function AccountsPage() {
         <AddAccountModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchAccounts}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -280,6 +256,7 @@ export function AccountsPage() {
           initialData={editingAccount}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchAccounts}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />

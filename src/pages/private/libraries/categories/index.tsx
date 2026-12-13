@@ -39,10 +39,6 @@ export function CategoriesPage() {
     setEditModalOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
-    console.log('delete');
-  };
-
   const columns: Column<CategoriesFields>[] = [
     {
       key: 'name',
@@ -80,10 +76,10 @@ export function CategoriesPage() {
       header: 'Actions',
       headerClassName: 'text-center',
       className: 'text-center',
-      render: (asset) => (
+      render: (category) => (
         <div className="flex items-center justify-center gap-2">
           <button
-            onClick={() => handleEdit(asset)}
+            onClick={() => handleEdit(category)}
             title="Edit asset"
             className="table-action-btn cursor-pointer"
           >
@@ -91,7 +87,7 @@ export function CategoriesPage() {
           </button>
 
           <button
-            onClick={() => setDeleteConfirmId(asset.id)}
+            onClick={() => setDeleteConfirmId(category.id)}
             title="Delete asset"
             className="table-action-btn delete cursor-pointer"
           >
@@ -133,6 +129,23 @@ export function CategoriesPage() {
       return () => clearTimeout(delayDebounceFn);
     }
   }, [fetchCategories, isAuthenticated]);
+
+  const handleDeleteConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+
+    try {
+      await axiosInstance.delete(`/libraries/deleteCategory/${deleteConfirmId}`);
+
+      fetchCategories();
+      setDeleteConfirmId(null);
+    } catch (err: { message: string } | unknown) {
+      setError((err as { message: string }).message || 'Failed to delete category');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -182,6 +195,7 @@ export function CategoriesPage() {
         <AddCategoryModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchCategories}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -197,6 +211,7 @@ export function CategoriesPage() {
           initialData={editingCategory}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchCategories}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />

@@ -1,34 +1,30 @@
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import { useUserContext } from '../../../../contexts/UserContext';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
-import type { AccountFormData } from '../../../../types/accounts';
+import type { AccountFormData, AccountsFields } from '../../../../types/accounts';
 import axiosInstance from '../../../../utils/axiosInstance';
 import SearchableDropdown from '../../../textfields/searchable-dropdown';
 import '../../../../App.css';
 import axios from 'axios';
 
 interface EditAccountModalProps {
-  initialData: AccountFormData;
+  initialData: AccountsFields;
   isLoading?: boolean;
-  setisLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData?: () => void;
   handleClose: () => void;
-  fetchAccounts?: () => void;
   scrollUp?: () => void;
 }
 
 export default function EditAccountModal({
   initialData,
   isLoading = false,
-  setisLoading,
+  setIsLoading,
+  fetchData = () => {},
   handleClose,
-  fetchAccounts = () => {},
   scrollUp,
 }: EditAccountModalProps) {
-  const { user } = useUserContext();
   const { employees, roles } = useLibrariesContext();
-
-  const [editNewAccount, setEditNewAccount] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -40,7 +36,7 @@ export default function EditAccountModal({
 
   const [form, setForm] = useState<AccountFormData>({
     username: initialData?.username ?? '',
-    password: initialData?.password ?? '',
+    employeeId: initialData?.employeeId ?? null,
     roleId: initialData?.roleId ?? null,
     status: initialData?.status ?? true,
   });
@@ -48,8 +44,12 @@ export default function EditAccountModal({
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.username.trim()) e.name = 'Username is required';
-    if (!form.password) e.password = 'Password is required';
+    if (!form.employeeId) e.employeeId = 'Employee is required';
     if (!form.roleId) e.roleId = 'Role is required';
+    if (form.password !== confirmPassword) {
+      e.password = `Password doesn't match`;
+      e.confirmPassword = `Password doesn't match`;
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -57,15 +57,18 @@ export default function EditAccountModal({
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    setisLoading(true);
+    setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/accounts/updateAccount', { ...form, updatedBy: user.uuid });
+      await axiosInstance.put(`/accounts/updateAccount/${initialData?.uuid}`, form);
       handleClose();
 
-      fetchAccounts();
+      fetchData();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setFormError(err.response?.data?.message || 'Failed to add Account.');
@@ -74,7 +77,7 @@ export default function EditAccountModal({
       }
       scrollUp?.();
     } finally {
-      setisLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -87,7 +90,7 @@ export default function EditAccountModal({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="mb-4 grid grid-cols-2 gap-4">
         <div>
           <label
             className="mb-1 block text-xs font-bold tracking-wider uppercase"
@@ -107,8 +110,62 @@ export default function EditAccountModal({
               })
             }
           />
+          {errors?.username && <p className="mt-0.5 text-xs text-red-500">{errors?.username}</p>}
         </div>
 
+        {/* Role */}
+        <div>
+          <label
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Role
+          </label>
+          <SearchableDropdown
+            label="Role"
+            placeholder="Select Role"
+            data={roles.map((role) => ({
+              ...role,
+              name: role.role,
+            }))}
+            value={form.roleId}
+            onChange={(value) =>
+              setForm({
+                ...form,
+                roleId: value,
+              })
+            }
+            required
+          />
+          {errors?.role && <p className="mt-0.5 text-xs text-red-500">{errors?.role}</p>}
+        </div>
+
+        {/* Employee */}
+        <div>
+          <label
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Employee Assigned
+          </label>
+          <SearchableDropdown
+            label="Employees"
+            placeholder="e.g. John Doe"
+            data={employees.map((emp) => ({
+              ...emp,
+              name: `${emp.firstName} ${emp.middleName ? `${emp.middleName[0]}. ` : ''}${emp.lastName}`,
+            }))}
+            value={form.employeeId || null}
+            onChange={(value: number | null) => setForm({ ...form, employeeId: value })}
+            required
+          />
+          {errors?.employeeId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.employeeId}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
         <div>
           <label
             className="mb-1 block text-xs font-bold tracking-wider uppercase"
@@ -140,32 +197,7 @@ export default function EditAccountModal({
               </span>
             </button>
           </div>
-        </div>
-
-        {/* Role */}
-        <div>
-          <label
-            className="mb-1 block text-xs font-bold tracking-wider uppercase"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Role
-          </label>
-          <SearchableDropdown
-            label="Role"
-            placeholder="Select Role"
-            data={roles.map((role) => ({
-              ...role,
-              name: role.role,
-            }))}
-            value={form.roleId}
-            onChange={(value) =>
-              setForm({
-                ...form,
-                roleId: value,
-              })
-            }
-            required
-          />
+          {errors?.password && <p className="mt-0.5 text-xs text-red-500">{errors?.password}</p>}
         </div>
 
         {/* Confirm Password */}
@@ -195,6 +227,9 @@ export default function EditAccountModal({
               </span>
             </button>
           </div>
+          {errors?.confirmPassword && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.confirmPassword}</p>
+          )}
         </div>
 
         {/* Status */}

@@ -50,7 +50,10 @@ export default function EditPositionModal({
     setFormError('');
     setisLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/positions/updatePosition', { ...form, updatedBy: user.uuid });

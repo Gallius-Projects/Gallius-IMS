@@ -37,10 +37,6 @@ export function OfficesPage() {
     setEditModalOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
-    console.log('delete');
-  };
-
   const fetchOffices = useCallback(async () => {
     setIsLoading(true);
     setError('');
@@ -131,6 +127,23 @@ export function OfficesPage() {
     }
   }, [fetchOffices, isAuthenticated]);
 
+  const handleDeleteConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+
+    try {
+      await axiosInstance.delete(`/libraries/deleteOffice/${deleteConfirmId}`);
+
+      fetchOffices();
+      setDeleteConfirmId(null);
+    } catch (err: { message: string } | unknown) {
+      setError((err as { message: string }).message || 'Failed to delete office');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -182,6 +195,7 @@ export function OfficesPage() {
         <AddOfficeModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchOffices}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -197,6 +211,7 @@ export function OfficesPage() {
           initialData={editingOffice}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchOffices}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />

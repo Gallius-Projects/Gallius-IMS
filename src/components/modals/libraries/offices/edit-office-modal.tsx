@@ -1,13 +1,13 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
-import { useEffect, useState } from 'react';
-import type { OfficeFormData } from '../../../../types/offices';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
+import { useState } from 'react';
+import type { OfficesFields } from '../../../../types/offices';
 
 interface EditOfficeProps {
-  initialData: OfficeFormData;
+  initialData: OfficesFields;
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -16,10 +16,10 @@ export default function EditOfficeModal({
   initialData,
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: EditOfficeProps) {
-  const { fetchOffices } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -41,20 +41,15 @@ export default function EditOfficeModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/updateOffice', form);
+      await axiosInstance.put(`/libraries/updateOffice/${initialData?.id}`, form);
 
-      const reloadOffices = async () => {
-        try {
-          await Promise.all([fetchOffices()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadOffices();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Office');
@@ -103,7 +98,7 @@ export default function EditOfficeModal({
             Abbreviation *
           </label>
           <input
-            className="form-input mb-2"
+            className="form-input mb-2 uppercase"
             type="text"
             required
             placeholder="e.g. GS"

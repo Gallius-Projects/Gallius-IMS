@@ -47,7 +47,10 @@ export default function AddPositionModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/position/addPosition', { ...form, updatedBy: user.uuid });

@@ -65,7 +65,10 @@ export default function EditRoleModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/assets/updateRole', form);

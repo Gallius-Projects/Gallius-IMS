@@ -63,7 +63,10 @@ export default function AddRoleModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/assets/addRole', form);

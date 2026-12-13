@@ -7,4 +7,4 @@ export interface BrandsFields {
   adminLogs: AdminLogs;
 }
 
-export type BrandFormData = Omit<BrandsFields, 'id' | 'createdAt' | 'accountLogs'>;
+export type BrandFormData = Omit<BrandsFields, 'id' | 'createdAt' | 'adminLogs'>;

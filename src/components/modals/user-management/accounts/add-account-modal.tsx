@@ -1,6 +1,5 @@
-import { AlertCircle, Eye, EyeOff, Loader2, Pencil, PencilOff, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { useUserContext } from '../../../../contexts/UserContext';
+import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import type { AccountFormData } from '../../../../types/accounts';
 import axiosInstance from '../../../../utils/axiosInstance';
@@ -11,22 +10,19 @@ import axios from 'axios';
 interface AddAccountModalProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData?: () => void;
   handleClose: () => void;
-  fetchAccounts?: () => void;
   scrollUp?: () => void;
 }
 
 export default function AddAccountModal({
   isLoading = false,
   setIsLoading,
+  fetchData = () => {},
   handleClose,
-  fetchAccounts = () => {},
   scrollUp,
 }: AddAccountModalProps) {
-  const { user } = useUserContext();
   const { employees, roles } = useLibrariesContext();
-
-  const [editNewAccount, setEditNewAccount] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -39,14 +35,16 @@ export default function AddAccountModal({
   const [form, setForm] = useState<AccountFormData>({
     username: '',
     password: '',
+    employeeId: null,
     roleId: null,
     status: true,
   });
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.username.trim()) e.name = 'Username is required';
+    if (!form.username.trim()) e.username = 'Username is required';
     if (!form.password) e.password = 'Password is required';
+    if (!form.employeeId) e.employeeId = 'Employee is required';
     if (!form.roleId) e.roleId = 'Role is required';
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -57,13 +55,16 @@ export default function AddAccountModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/accounts/addAccount', { ...form, updatedBy: user.uuid });
-      handleClose();
+      await axiosInstance.post('/accounts/addAccount', form);
 
-      fetchAccounts();
+      fetchData();
+      handleClose();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setFormError(err.response?.data?.message || 'Failed to add Account.');
@@ -85,7 +86,7 @@ export default function AddAccountModal({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="mb-4 grid grid-cols-2 gap-4">
         <div>
           <label
             className="mb-1 block text-xs font-bold tracking-wider uppercase"
@@ -105,8 +106,62 @@ export default function AddAccountModal({
               })
             }
           />
+          {errors?.username && <p className="mt-0.5 text-xs text-red-500">{errors?.username}</p>}
         </div>
 
+        {/* Role */}
+        <div>
+          <label
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Role
+          </label>
+          <SearchableDropdown
+            label="Role"
+            placeholder="Select Role"
+            data={roles.map((role) => ({
+              ...role,
+              name: role.role,
+            }))}
+            value={form.roleId}
+            onChange={(value) =>
+              setForm({
+                ...form,
+                roleId: value,
+              })
+            }
+            required
+          />
+          {errors?.role && <p className="mt-0.5 text-xs text-red-500">{errors?.role}</p>}
+        </div>
+
+        {/* Employee */}
+        <div>
+          <label
+            className="mb-1 block text-xs font-bold tracking-wider uppercase"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Employee Assigned
+          </label>
+          <SearchableDropdown
+            label="Employees"
+            placeholder="e.g. John Doe"
+            data={employees.map((emp) => ({
+              ...emp,
+              name: `${emp.firstName} ${emp.middleName ? `${emp.middleName[0]}. ` : ''}${emp.lastName}`,
+            }))}
+            value={form.employeeId || null}
+            onChange={(value: number | null) => setForm({ ...form, employeeId: value })}
+            required
+          />
+          {errors?.employeeId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.employeeId}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
         <div>
           <label
             className="mb-1 block text-xs font-bold tracking-wider uppercase"
@@ -138,32 +193,7 @@ export default function AddAccountModal({
               </span>
             </button>
           </div>
-        </div>
-
-        {/* Role */}
-        <div>
-          <label
-            className="mb-1 block text-xs font-bold tracking-wider uppercase"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Role
-          </label>
-          <SearchableDropdown
-            label="Role"
-            placeholder="Select Role"
-            data={roles.map((role) => ({
-              ...role,
-              name: role.role,
-            }))}
-            value={form.roleId}
-            onChange={(value) =>
-              setForm({
-                ...form,
-                roleId: value,
-              })
-            }
-            required
-          />
+          {errors?.password && <p className="mt-0.5 text-xs text-red-500">{errors?.password}</p>}
         </div>
 
         {/* Confirm Password */}
@@ -193,6 +223,9 @@ export default function AddAccountModal({
               </span>
             </button>
           </div>
+          {errors?.confirmPassword && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.confirmPassword}</p>
+          )}
         </div>
 
         {/* Status */}

@@ -84,7 +84,10 @@ export default function EditAssetModal({
     setFormError('');
     setisLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/assets/updateAsset', { ...form, updatedBy: user.uuid });

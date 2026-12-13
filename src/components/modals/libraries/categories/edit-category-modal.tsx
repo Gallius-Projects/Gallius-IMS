@@ -1,10 +1,10 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
 import { useState } from 'react';
-import type { CategoryFormData } from '../../../../types/categories';
+import type { CategoriesFields } from '../../../../types/categories';
 
 interface EditCategoryProps {
-  initialData: CategoryFormData;
+  initialData: CategoriesFields;
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   fetchData: () => void;
@@ -42,14 +42,16 @@ export default function EditCategoryModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.put('/libraries/updateCategory', form);
-
-      handleClose();
+      await axiosInstance.put(`/libraries/updateCategory/${initialData?.id}`, form);
 
       fetchData();
+      handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save asset item');
       scrollUp?.();
@@ -96,12 +98,12 @@ export default function EditCategoryModal({
             Abbreviation *
           </label>
           <input
-            className="form-input mb-2"
+            className="form-input mb-2 uppercase"
             type="text"
             required
             placeholder="e.g. MON"
             value={form.abbreviation}
-            onChange={(e) => setForm({ ...form, abbreviation: e.target.value.toUpperCase() })}
+            onChange={(e) => setForm({ ...form, abbreviation: e.target.value })}
           />
           {errors?.abbreviation && (
             <p className="mt-0.5 text-xs text-red-500">{errors?.abbreviation}</p>

@@ -95,7 +95,7 @@ export default function EditDepartmentModal({
             Abbreviation *
           </label>
           <input
-            className="form-input mb-2"
+            className="form-input mb-2 uppercase"
             type="text"
             required
             placeholder="e.g. IT"

@@ -1,13 +1,14 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
 import { useState } from 'react';
-import type { BrandFormData } from '../../../../types/brands';
+import type { BrandsFields } from '../../../../types/brands';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 
 interface EditBrandProps {
-  initialData: BrandFormData;
+  initialData: BrandsFields;
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -16,10 +17,10 @@ export default function EditBrandModal({
   initialData,
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: EditBrandProps) {
-  const { fetchBrands } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -39,20 +40,15 @@ export default function EditBrandModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/updateBrand', form);
+      await axiosInstance.put(`/libraries/updateBrand/${initialData?.id}`, form);
 
-      const reloadBrands = async () => {
-        try {
-          await Promise.all([fetchBrands()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadBrands();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Brand');

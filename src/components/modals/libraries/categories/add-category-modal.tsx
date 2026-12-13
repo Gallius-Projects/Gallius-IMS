@@ -7,6 +7,7 @@ import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 interface AddCategoryProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -14,10 +15,10 @@ interface AddCategoryProps {
 export default function AddCategoryModal({
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: AddCategoryProps) {
-  const { fetchCategories } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -40,22 +41,16 @@ export default function AddCategoryModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/addCategory', form);
+      await axiosInstance.post('/libraries/addCategory', form);
 
+      fetchData();
       handleClose();
-
-      const reloadCategories = async () => {
-        try {
-          await Promise.all([fetchCategories()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadCategories();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save category');
 
@@ -103,12 +98,12 @@ export default function AddCategoryModal({
             Abbreviation *
           </label>
           <input
-            className="form-input mb-2"
+            className="form-input mb-2 uppercase"
             type="text"
             required
             placeholder="e.g. MON"
             value={form.abbreviation}
-            onChange={(e) => setForm({ ...form, abbreviation: e.target.value.toUpperCase() })}
+            onChange={(e) => setForm({ ...form, abbreviation: e.target.value })}
           />
           {errors?.abbreviation && (
             <p className="mt-0.5 text-xs text-red-500">{errors?.abbreviation}</p>

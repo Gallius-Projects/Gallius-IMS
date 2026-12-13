@@ -2,11 +2,11 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
 import { useState } from 'react';
 import type { LocationFormData } from '../../../../types/locations';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 
 interface AddLocationProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -14,10 +14,10 @@ interface AddLocationProps {
 export default function AddLocationModal({
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: AddLocationProps) {
-  const { fetchLocations } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -39,20 +39,15 @@ export default function AddLocationModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/addLocation', form);
+      await axiosInstance.post('/libraries/addLocation', form);
 
-      const reloadLocations = async () => {
-        try {
-          await Promise.all([fetchLocations()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadLocations();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Location');
@@ -101,7 +96,7 @@ export default function AddLocationModal({
             Abbreviation *
           </label>
           <input
-            className="form-input mb-2"
+            className="form-input mb-2 uppercase"
             type="text"
             required
             placeholder="e.g. OA"

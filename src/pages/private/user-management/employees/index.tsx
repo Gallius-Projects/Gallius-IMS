@@ -5,7 +5,6 @@ import { StatusBadge } from '../../../../components/ui/Badge';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
 import TableTemplate from '../../../../components/ui-template/table-template';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import { useUserContext } from '../../../../contexts/UserContext';
 import AddEmployeeModal from '../../../../components/modals/user-management/employees/add-employee-modal';
 import EditEmployeeModal from '../../../../components/modals/user-management/employees/edit-employee-modal';
@@ -15,7 +14,6 @@ import EmployeesFilterModal from '../../../../components/modals/user-management/
 
 export function EmployeesPage() {
   const { isAuthenticated } = useUserContext();
-  const { offices, departments, positions } = useLibrariesContext();
 
   const [employees, setEmployees] = useState<EmployeesFields>([]);
   const [search, setSearch] = useState('');
@@ -86,6 +84,17 @@ export function EmployeesPage() {
 
   const columns: Column<EmployeesFields>[] = [
     {
+      key: 'employeeId',
+      header: 'Employee Id',
+      render: (employee) => (
+        <div>
+          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+            {employee.employeeId}
+          </p>
+        </div>
+      ),
+    },
+    {
       key: 'firstName',
       header: 'Employee Name',
       render: (employee) => (
@@ -144,7 +153,7 @@ export function EmployeesPage() {
     },
     {
       key: 'updatedAt',
-      header: 'UpdatedAt At',
+      header: 'Updated At',
       render: (employee) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
@@ -274,6 +283,7 @@ export function EmployeesPage() {
         <AddEmployeeModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchEmployees}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -289,6 +299,7 @@ export function EmployeesPage() {
           initialData={editingEmployee}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchEmployees}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />

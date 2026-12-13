@@ -40,10 +40,6 @@ export function DepartmentsPage() {
     setEditModalOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
-    console.log('delete');
-  };
-
   const columns: Column<DepartmentsFields>[] = [
     {
       key: 'name',
@@ -135,6 +131,23 @@ export function DepartmentsPage() {
     }
   }, [fetchDepartments, isAuthenticated]);
 
+  const handleDeleteConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+
+    try {
+      await axiosInstance.delete(`/libraries/deleteDepartment/${deleteConfirmId}`);
+
+      fetchDepartments();
+      setDeleteConfirmId(null);
+    } catch (err: { message: string } | unknown) {
+      setError((err as { message: string }).message || 'Failed to delete department');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -148,60 +161,6 @@ export function DepartmentsPage() {
           Add Department
         </button>
       </div>
-
-      {/* Filters */}
-      {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">
-        <div className="relative flex-1 border-2">
-          <Search
-            size={15}
-            className="absolute top-1/2 left-3 -translate-y-1/2"
-            style={{ color: 'var(--text-muted)' }}
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="form-input pl-9"
-            placeholder="Search by name, tag, serial, assignee..."
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter size={14} style={{ color: 'var(--text-muted)' }} />
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-32"
-          >
-            <option value="">All Status</option>
-            {STATUS_LIST.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select
-            value={DepartmentFilter}
-            onChange={(e) => {
-              setDepartmentFilter(e.target.value);
-              setPage(1);
-            }}
-            className="form-select w-36"
-          >
-            <option value="">All departments</option>
-            {departments.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div> */}
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">

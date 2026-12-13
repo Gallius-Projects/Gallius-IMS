@@ -2,11 +2,11 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
 import { useState } from 'react';
 import type { OfficeFormData } from '../../../../types/offices';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 
 interface AddOfficeProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -14,10 +14,10 @@ interface AddOfficeProps {
 export default function AddOfficeModal({
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: AddOfficeProps) {
-  const { fetchOffices } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -39,20 +39,15 @@ export default function AddOfficeModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/addOffice', form);
+      await axiosInstance.post('/libraries/addOffice', form);
 
-      const reloadOffices = async () => {
-        try {
-          await Promise.all([fetchOffices()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadOffices();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Office');
@@ -101,7 +96,7 @@ export default function AddOfficeModal({
             Abbreviation *
           </label>
           <input
-            className="form-input mb-2"
+            className="form-input mb-2 uppercase"
             type="text"
             required
             placeholder="e.g. GS"

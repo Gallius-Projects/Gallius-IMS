@@ -2,11 +2,11 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
 import { useState } from 'react';
 import type { SupplierFormData } from '../../../../types/suppliers';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 
 interface AddSupplierProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -14,10 +14,10 @@ interface AddSupplierProps {
 export default function AddSupplierModal({
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: AddSupplierProps) {
-  const { fetchSuppliers } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -41,20 +41,15 @@ export default function AddSupplierModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/addSupplier', form);
+      await axiosInstance.post('/libraries/addSupplier', form);
 
-      const reloadSuppliers = async () => {
-        try {
-          await Promise.all([fetchSuppliers()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadSuppliers();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Supplier');
@@ -91,6 +86,7 @@ export default function AddSupplierModal({
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
+          {errors?.name && <p className="mt-0.5 text-xs text-red-500">{errors?.name}</p>}
         </div>
         {/* Contact Person */}
         <div className="col-span-2">
@@ -112,6 +108,9 @@ export default function AddSupplierModal({
               })
             }
           />
+          {errors?.contactPerson && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.contactPerson}</p>
+          )}
         </div>
         {/* Contact Number */}
         <div className="col-span-2">
@@ -133,6 +132,9 @@ export default function AddSupplierModal({
               })
             }
           />
+          {errors?.contactNumber && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.contactNumber}</p>
+          )}
         </div>
 
         <div className="col-span-2">
@@ -154,6 +156,7 @@ export default function AddSupplierModal({
               })
             }
           />
+          {errors?.email && <p className="mt-0.5 text-xs text-red-500">{errors?.email}</p>}
         </div>
 
         <div className="col-span-2">
@@ -175,6 +178,7 @@ export default function AddSupplierModal({
               })
             }
           />
+          {errors?.address && <p className="mt-0.5 text-xs text-red-500">{errors?.address}</p>}
         </div>
       </div>
 

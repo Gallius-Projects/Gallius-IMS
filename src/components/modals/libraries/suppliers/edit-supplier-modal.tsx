@@ -1,13 +1,13 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
-import { useEffect, useState } from 'react';
-import type { SupplierFormData } from '../../../../types/suppliers';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
+import { useState } from 'react';
+import type { SupplierFormData, SuppliersFields } from '../../../../types/suppliers';
 
 interface EditSupplierProps {
-  initialData: SupplierFormData;
+  initialData: SuppliersFields;
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -16,10 +16,10 @@ export default function EditSupplierModal({
   initialData,
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: EditSupplierProps) {
-  const { fetchSuppliers } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -43,20 +43,15 @@ export default function EditSupplierModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/updateSupplier', form);
+      await axiosInstance.put(`/libraries/updateSupplier/${initialData?.id}`, form);
 
-      const reloadSuppliers = async () => {
-        try {
-          await Promise.all([fetchSuppliers()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadSuppliers();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Supplier');
@@ -93,6 +88,7 @@ export default function EditSupplierModal({
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
+          {errors?.name && <p className="mt-0.5 text-xs text-red-500">{errors?.name}</p>}
         </div>
         {/* Contact Person */}
         <div className="col-span-2">
@@ -114,6 +110,9 @@ export default function EditSupplierModal({
               })
             }
           />
+          {errors?.contactPerson && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.contactPerson}</p>
+          )}
         </div>
         {/* Contact Number */}
         <div className="col-span-2">
@@ -135,6 +134,9 @@ export default function EditSupplierModal({
               })
             }
           />
+          {errors?.contactNumber && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.contactNumber}</p>
+          )}
         </div>
 
         <div className="col-span-2">
@@ -156,6 +158,7 @@ export default function EditSupplierModal({
               })
             }
           />
+          {errors?.email && <p className="mt-0.5 text-xs text-red-500">{errors?.email}</p>}
         </div>
 
         <div className="col-span-2">
@@ -177,6 +180,7 @@ export default function EditSupplierModal({
               })
             }
           />
+          {errors?.address && <p className="mt-0.5 text-xs text-red-500">{errors?.address}</p>}
         </div>
       </div>
 

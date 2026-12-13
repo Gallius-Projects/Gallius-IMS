@@ -82,8 +82,10 @@ export default function AddAssetModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
-    console.log('asd');
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/assets/addAsset', { ...form, updatedBy: user.uuid });

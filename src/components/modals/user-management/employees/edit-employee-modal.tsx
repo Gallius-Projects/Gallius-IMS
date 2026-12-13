@@ -1,19 +1,18 @@
-import { AlertCircle, Loader2, Pencil, PencilOff, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useUserContext } from '../../../../contexts/UserContext';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
-import type { EmployeeFormData } from '../../../../types/employees';
+import type { EmployeeFormData, EmployeesFields } from '../../../../types/employees';
 import axiosInstance from '../../../../utils/axiosInstance';
 import SearchableDropdown from '../../../textfields/searchable-dropdown';
 import '../../../../App.css';
 import axios from 'axios';
 
 interface EditEmployeeModalProps {
-  initialData: EmployeeFormData;
+  initialData: EmployeesFields;
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData?: () => void;
   handleClose: () => void;
-  fetchEmployees?: () => void;
   scrollUp?: () => void;
 }
 
@@ -21,15 +20,11 @@ export default function EditEmployeeModal({
   initialData,
   isLoading = false,
   setIsLoading,
+  fetchData = () => {},
   handleClose,
-  fetchEmployees = () => {},
   scrollUp,
 }: EditEmployeeModalProps) {
-  const { user } = useUserContext();
-
   const { offices, departments, positions } = useLibrariesContext();
-
-  const [editNewEmployee, setEditNewEmployee] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
@@ -62,13 +57,16 @@ export default function EditEmployeeModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/employees/updateEmployee', { ...form, updatedBy: user.uuid });
-      handleClose();
+      await axiosInstance.put(`/employees/updateEmployee/${initialData?.id}`, form);
 
-      fetchEmployees();
+      fetchData();
+      handleClose();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setFormError(err.response?.data?.message || 'Failed to add Employee.');
@@ -107,6 +105,9 @@ export default function EditEmployeeModal({
             value={form.employeeId}
             onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
           />
+          {errors?.employeeId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.employeeId}</p>
+          )}
         </div>
 
         {/* First Name */}
@@ -125,6 +126,7 @@ export default function EditEmployeeModal({
             value={form.firstName}
             onChange={(e) => setForm({ ...form, firstName: e.target.value })}
           />
+          {errors?.firstName && <p className="mt-0.5 text-xs text-red-500">{errors?.firstName}</p>}
         </div>
 
         {/* Last Name */}
@@ -143,6 +145,7 @@ export default function EditEmployeeModal({
             value={form.lastName}
             onChange={(e) => setForm({ ...form, lastName: e.target.value })}
           />
+          {errors?.lastName && <p className="mt-0.5 text-xs text-red-500">{errors?.lastName}</p>}
         </div>
 
         {/* Middle Name */}
@@ -160,6 +163,9 @@ export default function EditEmployeeModal({
             value={form.middleName}
             onChange={(e) => setForm({ ...form, middleName: e.target.value })}
           />
+          {errors?.middleName && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.middleName}</p>
+          )}
         </div>
 
         {/* Suffix */}
@@ -177,6 +183,7 @@ export default function EditEmployeeModal({
             value={form.suffix || ''}
             onChange={(e) => setForm({ ...form, suffix: e.target.value })}
           />
+          {errors?.suffix && <p className="mt-0.5 text-xs text-red-500">{errors?.suffix}</p>}
         </div>
 
         {/* Office */}
@@ -198,6 +205,7 @@ export default function EditEmployeeModal({
             }}
             required
           />
+          {errors?.officeId && <p className="mt-0.5 text-xs text-red-500">{errors?.officeId}</p>}
         </div>
 
         {/* Department */}
@@ -218,12 +226,15 @@ export default function EditEmployeeModal({
             }}
             required
           />
+          {errors?.departmentId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.departmentId}</p>
+          )}
         </div>
 
         {/* Position */}
         <div>
           <label
-            className="mb-2 block text-xs font-bold tracking-wider uppercase"
+            className="mb-1 block text-xs font-bold uppercase"
             style={{ color: 'var(--text-secondary)' }}
           >
             Position *
@@ -238,6 +249,9 @@ export default function EditEmployeeModal({
             }}
             required
           />
+          {errors?.positionId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.positionId}</p>
+          )}
         </div>
 
         {/* Status */}

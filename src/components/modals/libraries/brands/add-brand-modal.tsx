@@ -7,6 +7,7 @@ import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 interface AddBrandProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -14,10 +15,10 @@ interface AddBrandProps {
 export default function AddBrandModal({
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: AddBrandProps) {
-  const { fetchBrands } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -37,20 +38,15 @@ export default function AddBrandModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
-      await axiosInstance.post('/assets/addBrand', form);
+      await axiosInstance.post('/libraries/addBrand', form);
 
-      const reloadBrands = async () => {
-        try {
-          await Promise.all([fetchBrands()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadBrands();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Brand');

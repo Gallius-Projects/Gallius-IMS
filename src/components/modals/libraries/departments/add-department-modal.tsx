@@ -39,7 +39,10 @@ export default function AddDepartmentModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/libraries/addDepartment', form);
@@ -93,7 +96,7 @@ export default function AddDepartmentModal({
             Abbreviation *
           </label>
           <input
-            className="form-input mb-2"
+            className="form-input mb-2 uppercase"
             type="text"
             required
             placeholder="e.g. IT"

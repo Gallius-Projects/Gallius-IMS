@@ -11,16 +11,16 @@ import axios from 'axios';
 interface AddEmployeeModalProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData?: () => void;
   handleClose: () => void;
-  fetchEmployees?: () => void;
   scrollUp?: () => void;
 }
 
 export default function AddEmployeeModal({
   isLoading = false,
   setIsLoading,
+  fetchData = () => {},
   handleClose,
-  fetchEmployees = () => {},
   scrollUp,
 }: AddEmployeeModalProps) {
   const { user } = useUserContext();
@@ -57,13 +57,16 @@ export default function AddEmployeeModal({
     setFormError('');
     setIsLoading(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       await axiosInstance.post('/employees/addEmployee', { ...form, updatedBy: user.uuid });
-      handleClose();
 
-      fetchEmployees();
+      fetchData();
+      handleClose();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setFormError(err.response?.data?.message || 'Failed to add Employee.');
@@ -102,6 +105,9 @@ export default function AddEmployeeModal({
             value={form.employeeId}
             onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
           />
+          {errors?.employeeId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.employeeId}</p>
+          )}
         </div>
 
         {/* First Name */}
@@ -120,6 +126,7 @@ export default function AddEmployeeModal({
             value={form.firstName}
             onChange={(e) => setForm({ ...form, firstName: e.target.value })}
           />
+          {errors?.firstName && <p className="mt-0.5 text-xs text-red-500">{errors?.firstName}</p>}
         </div>
 
         {/* Last Name */}
@@ -138,6 +145,7 @@ export default function AddEmployeeModal({
             value={form.lastName}
             onChange={(e) => setForm({ ...form, lastName: e.target.value })}
           />
+          {errors?.lastName && <p className="mt-0.5 text-xs text-red-500">{errors?.lastName}</p>}
         </div>
 
         {/* Middle Name */}
@@ -155,6 +163,9 @@ export default function AddEmployeeModal({
             value={form.middleName}
             onChange={(e) => setForm({ ...form, middleName: e.target.value })}
           />
+          {errors?.middleName && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.middleName}</p>
+          )}
         </div>
 
         {/* Suffix */}
@@ -172,6 +183,7 @@ export default function AddEmployeeModal({
             value={form.suffix || ''}
             onChange={(e) => setForm({ ...form, suffix: e.target.value })}
           />
+          {errors?.suffix && <p className="mt-0.5 text-xs text-red-500">{errors?.suffix}</p>}
         </div>
 
         {/* Office */}
@@ -193,6 +205,7 @@ export default function AddEmployeeModal({
             }}
             required
           />
+          {errors?.officeId && <p className="mt-0.5 text-xs text-red-500">{errors?.officeId}</p>}
         </div>
 
         {/* Department */}
@@ -213,6 +226,9 @@ export default function AddEmployeeModal({
             }}
             required
           />
+          {errors?.departmentId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.departmentId}</p>
+          )}
         </div>
 
         {/* Position */}
@@ -233,6 +249,9 @@ export default function AddEmployeeModal({
             }}
             required
           />
+          {errors?.positionId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.positionId}</p>
+          )}
         </div>
 
         {/* Status */}

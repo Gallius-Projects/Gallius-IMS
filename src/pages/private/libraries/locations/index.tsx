@@ -33,13 +33,9 @@ export function LocationsPage() {
     setAddModalOpen(true);
   };
 
-  const handleEdit = (location: Locations) => {
+  const handleEdit = (location: LocationsFields) => {
     setEditingLocation(location);
     setEditModalOpen(true);
-  };
-
-  const handleDeleteConfirm = () => {
-    console.log('delete');
   };
 
   const fetchLocations = useCallback(async () => {
@@ -132,6 +128,23 @@ export function LocationsPage() {
       return () => clearTimeout(delayDebounceFn);
     }
   }, [fetchLocations, isAuthenticated]);
+
+  const handleDeleteConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+
+    try {
+      await axiosInstance.delete(`/libraries/deleteLocation/${deleteConfirmId}`);
+
+      fetchLocations();
+      setDeleteConfirmId(null);
+    } catch (err: { message: string } | unknown) {
+      setError((err as { message: string }).message || 'Failed to delete location');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -235,6 +248,7 @@ export function LocationsPage() {
         <AddLocationModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchLocations}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -250,6 +264,7 @@ export function LocationsPage() {
           initialData={editingLocation}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchLocations}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />

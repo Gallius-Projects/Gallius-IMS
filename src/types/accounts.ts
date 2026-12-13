@@ -1,21 +1,20 @@
 import type { AccountLogs } from './accountLogs';
+import type { EmployeesFields } from './employees';
+import type { RolesFields } from './roles';
 
 export interface AccountsFields {
   uuid: string;
   username: string;
   roleId: number | null;
-  role: {
-    id: number;
-    role: string;
-  };
+  role: RolesFields;
+  employeeId: number | null;
+  employee: EmployeesFields;
   status: boolean;
   createdAt: Date;
   accountLogs: AccountLogs;
 }
 
-export type AccountFormData = {
-  username: string;
-  password: string;
-  roleId: number | null;
-  status: boolean;
-};
+export type AccountFormData = Omit<
+  AccountsFields & { password?: string },
+  'uuid' | 'role' | 'employee' | 'createdAt' | 'accountLogs'
+>;
