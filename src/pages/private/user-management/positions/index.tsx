@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { Plus, Search, Eye, Pencil, Trash2, Filter, X } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, Filter, X } from 'lucide-react';
 import type { PositionsFields } from '../../../../types/positions';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
@@ -9,12 +9,10 @@ import axiosInstance from '../../../../utils/axiosInstance';
 import dayjs from 'dayjs';
 import EditPositionModal from '../../../../components/modals/user-management/positions/edit-position-modal';
 import AddPositionModal from '../../../../components/modals/user-management/positions/add-position-modal';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import PositionsFilterModal from '../../../../components/modals/user-management/positions/positions-filter-modal';
 
 export function PositionsPage() {
-  const { isAuthenticated } = useUserContext();
-  const { departments } = useLibrariesContext();
+  const { user, isAuthenticated } = useUserContext();
 
   // Data states
   const [positions, setPositions] = useState<PositionsFields[]>([]);
@@ -129,21 +127,25 @@ export function PositionsPage() {
       className: 'text-center',
       render: (position) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(position)}
-            title="Edit Position"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowUMEdit && (
+            <button
+              onClick={() => handleEdit(position)}
+              title="Edit Position"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(position.id)}
-            title="Delete Position"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowUMDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(position.id)}
+              title="Delete Position"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },
@@ -162,40 +164,6 @@ export function PositionsPage() {
           Add Position
         </button>
       </div>
-
-      {/* <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 dark:text-slate-500">
-            <Search className="h-4 w-4" />
-          </div>
-          <input
-            type="text"
-            placeholder="Search hostname, serial #, description, remarks, name..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div>
-            <select
-              value={departmentFilter}
-              onChange={(e) => {
-                setDepartmentFilter(e.target.value);
-              }}
-              className="form-select w-32"
-            >
-              <option value="">All Departments</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d?.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div> */}
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="flex w-full flex-wrap items-center justify-end gap-4">
@@ -259,6 +227,7 @@ export function PositionsPage() {
         <AddPositionModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchPositions}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -274,6 +243,7 @@ export function PositionsPage() {
           initialData={editingPosition}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchPositions}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -285,6 +255,7 @@ export function PositionsPage() {
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>

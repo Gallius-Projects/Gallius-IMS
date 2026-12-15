@@ -12,7 +12,7 @@ import axiosInstance from '../../../../utils/axiosInstance';
 // import AddEditDepartmentModal from '../../../../components/modals/add-edit-Department-modal';
 
 export function DepartmentsPage() {
-  const { isAuthenticated } = useUserContext();
+  const { user, isAuthenticated } = useUserContext();
 
   const [departments, setDepartments] = useState<DepartmentsFields>([]);
 
@@ -73,27 +73,44 @@ export function DepartmentsPage() {
       ),
     },
     {
+      key: 'updatedAt',
+      header: 'Updated At',
+      render: (department) => (
+        <div>
+          <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            {department?.updatedAt
+              ? dayjs(department?.updatedAt).format('YYYY-MM-DD HH:mm:ss A')
+              : '--'}
+          </p>
+        </div>
+      ),
+    },
+    {
       key: 'actions',
       header: 'Actions',
       headerClassName: 'text-center',
       className: 'text-center',
       render: (asset) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(asset)}
-            title="Edit asset"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowLibrariesEdit && (
+            <button
+              onClick={() => handleEdit(asset)}
+              title="Edit asset"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(asset.id)}
-            title="Delete asset"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowLibrariesDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(asset.id)}
+              title="Delete asset"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

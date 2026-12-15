@@ -92,27 +92,42 @@ export function OfficesPage() {
       ),
     },
     {
+      key: 'updatedAt',
+      header: 'Updated At',
+      render: (office) => (
+        <div>
+          <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            {office?.updatedAt ? dayjs(office?.updatedAt).format('YYYY-MM-DD HH:mm:ss A') : '--'}
+          </p>
+        </div>
+      ),
+    },
+    {
       key: 'actions',
       header: 'Actions',
       headerClassName: 'text-center',
       className: 'text-center',
       render: (office) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(office)}
-            title="Edit Office"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowLibrariesEdit && (
+            <button
+              onClick={() => handleEdit(office)}
+              title="Edit Office"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(office.id)}
-            title="Delete Office"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowLibrariesDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(office.id)}
+              title="Delete Office"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

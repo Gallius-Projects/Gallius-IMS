@@ -122,27 +122,44 @@ export function SuppliersPage() {
       ),
     },
     {
+      key: 'updatedAt',
+      header: 'Updated At',
+      render: (supplier) => (
+        <div>
+          <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            {supplier?.updatedAt
+              ? dayjs(supplier?.updatedAt).format('YYYY-MM-DD HH:mm:ss A')
+              : '--'}
+          </p>
+        </div>
+      ),
+    },
+    {
       key: 'actions',
       header: 'Actions',
       headerClassName: 'text-center',
       className: 'text-center',
       render: (supplier) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(supplier)}
-            title="Edit supplier"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowLibrariesEdit && (
+            <button
+              onClick={() => handleEdit(supplier)}
+              title="Edit supplier"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(supplier.id)}
-            title="Delete supplier"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowLibrariesDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(supplier.id)}
+              title="Delete supplier"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

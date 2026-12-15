@@ -11,7 +11,7 @@ import { useUserContext } from '../../../../contexts/UserContext';
 import axiosInstance from '../../../../utils/axiosInstance';
 
 export function BrandsPage() {
-  const { isAuthenticated } = useUserContext();
+  const { user, isAuthenticated } = useUserContext();
 
   const [brands, setBrands] = useState<BrandsFields>([]);
 
@@ -62,27 +62,42 @@ export function BrandsPage() {
       ),
     },
     {
+      key: 'updatedAt',
+      header: 'Updated At',
+      render: (brand) => (
+        <div>
+          <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            {brand?.updatedAt ? dayjs(brand?.updatedAt).format('YYYY-MM-DD HH:mm:ss A') : '--'}
+          </p>
+        </div>
+      ),
+    },
+    {
       key: 'actions',
       header: 'Actions',
-      headerClassName: 'text-center',
-      className: 'text-center',
-      render: (asset) => (
+      headerClassName: 'flex items-center justify-center',
+      className: 'flex items-center justify-center',
+      render: (brand) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(asset)}
-            title="Edit asset"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowLibrariesEdit && (
+            <button
+              onClick={() => handleEdit(brand)}
+              title="Edit brand"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(asset.id)}
-            title="Delete asset"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowLibrariesDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(brand.id)}
+              title="Delete brand"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

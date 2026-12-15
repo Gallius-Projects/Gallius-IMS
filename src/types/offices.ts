@@ -5,7 +5,12 @@ export interface OfficesFields {
   name: string;
   abbreviation: string;
   createdAt: Date;
+  updatedAt: Date;
+  updatedBy: string;
   adminLogs: AdminLogs;
 }
 
-export type OfficeFormData = Omit<OfficesFields, 'id' | 'createdAt' | 'adminLogs'>;
+export type OfficeFormData = Omit<
+  OfficesFields,
+  'id' | 'createdAt' | 'updatedAt' | 'updatedBy' | 'adminLogs'
+>;

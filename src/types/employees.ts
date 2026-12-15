@@ -23,10 +23,20 @@ export interface EmployeesFields {
   status: boolean;
   accounts: AccountsFields;
   createdAt: Date;
+  updatedAt: Date;
+  updatedBy: string;
   accountLogs: AccountLogs;
 }
 
 export type EmployeeFormData = Omit<
   EmployeesFields,
-  'id' | 'accounts' | 'office' | 'department' | 'position' | 'createdAt' | 'accountLogs'
+  | 'id'
+  | 'accounts'
+  | 'office'
+  | 'department'
+  | 'position'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'updatedBy'
+  | 'accountLogs'
 >;

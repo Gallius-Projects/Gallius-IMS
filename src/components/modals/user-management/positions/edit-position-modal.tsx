@@ -1,32 +1,29 @@
-import { AlertCircle, Loader2, Pencil, PencilOff, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useUserContext } from '../../../../contexts/UserContext';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
-import type { PositionFormData } from '../../../../types/Positions';
+import type { PositionFormData, PositionsFields } from '../../../../types/positions';
 import axiosInstance from '../../../../utils/axiosInstance';
 import SearchableDropdown from '../../../textfields/searchable-dropdown';
 import '../../../../App.css';
 import axios from 'axios';
 
 interface EditPositionModalProps {
-  initialData: PositionFormData;
+  initialData: PositionsFields;
   isLoading?: boolean;
-  setisLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData?: () => void;
   handleClose: () => void;
-  fetchPositions?: () => void;
   scrollUp?: () => void;
 }
 
 export default function EditPositionModal({
   initialData,
   isLoading = false,
-  setisLoading,
+  setIsLoading,
+  fetchData = () => {},
   handleClose,
-  fetchPositions = () => {},
   scrollUp,
 }: EditPositionModalProps) {
-  const { user } = useUserContext();
-
   const { departments } = useLibrariesContext();
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -48,7 +45,7 @@ export default function EditPositionModal({
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    setisLoading(true);
+    setIsLoading(true);
 
     if (!validate()) {
       setIsLoading(false);
@@ -56,10 +53,10 @@ export default function EditPositionModal({
     }
 
     try {
-      await axiosInstance.post('/positions/updatePosition', { ...form, updatedBy: user.uuid });
-      handleClose();
+      await axiosInstance.put(`/positions/updatePosition/${initialData?.id}`, form);
 
-      fetchPositions();
+      fetchData();
+      handleClose();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setFormError(err.response?.data?.message || 'Failed to add Position.');
@@ -68,7 +65,7 @@ export default function EditPositionModal({
       }
       scrollUp?.();
     } finally {
-      setisLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -98,6 +95,7 @@ export default function EditPositionModal({
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
+          {errors?.name && <p className="mt-0.5 text-xs text-red-500">{errors?.name}</p>}
         </div>
 
         {/* Department */}
@@ -118,6 +116,9 @@ export default function EditPositionModal({
             }}
             required
           />
+          {errors?.departmentId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.departmentId}</p>
+          )}
         </div>
       </div>
 

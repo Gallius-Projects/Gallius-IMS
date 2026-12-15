@@ -11,10 +11,12 @@ export interface AccountsFields {
   employee: EmployeesFields;
   status: boolean;
   createdAt: Date;
+  updatedAt: Date;
+  updatedBy: string;
   accountLogs: AccountLogs;
 }
 
 export type AccountFormData = Omit<
   AccountsFields & { password?: string },
-  'uuid' | 'role' | 'employee' | 'createdAt' | 'accountLogs'
+  'uuid' | 'role' | 'employee' | 'createdAt' | 'updatedAt' | 'updatedBy' | 'accountLogs'
 >;

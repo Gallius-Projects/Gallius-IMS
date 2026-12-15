@@ -1,6 +1,5 @@
-import { AlertCircle, Loader2, Pencil, PencilOff, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { useUserContext } from '../../../../contexts/UserContext';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import type { PositionFormData } from '../../../../types/positions';
 import axiosInstance from '../../../../utils/axiosInstance';
@@ -11,20 +10,19 @@ import axios from 'axios';
 interface AddPositionModalProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData?: () => void;
   handleClose: () => void;
-  fetchPositions?: () => void;
   scrollUp?: () => void;
 }
 
 export default function AddPositionModal({
   isLoading = false,
   setIsLoading,
+  fetchData = () => {},
   handleClose,
-  fetchPositions = () => {},
   scrollUp,
 }: AddPositionModalProps) {
-  const { user } = useUserContext();
-  const { offices, departments, positions } = useLibrariesContext();
+  const { departments } = useLibrariesContext();
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
@@ -53,10 +51,10 @@ export default function AddPositionModal({
     }
 
     try {
-      await axiosInstance.post('/position/addPosition', { ...form, updatedBy: user.uuid });
-      handleClose();
+      await axiosInstance.post('/positions/addPosition', form);
 
-      fetchPositions();
+      fetchData();
+      handleClose();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setFormError(err.response?.data?.message || 'Failed to add position.');
@@ -95,6 +93,7 @@ export default function AddPositionModal({
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
+          {errors?.name && <p className="mt-0.5 text-xs text-red-500">{errors?.name}</p>}
         </div>
 
         {/* Department */}
@@ -115,6 +114,9 @@ export default function AddPositionModal({
             }}
             required
           />
+          {errors?.departmentId && (
+            <p className="mt-0.5 text-xs text-red-500">{errors?.departmentId}</p>
+          )}
         </div>
       </div>
 

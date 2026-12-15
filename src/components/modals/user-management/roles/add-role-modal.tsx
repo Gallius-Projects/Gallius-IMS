@@ -2,11 +2,11 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../../utils/axiosInstance';
 import { useState } from 'react';
 import type { RoleFormData } from '../../../../types/roles';
-import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 
 interface AddRoleProps {
   isLoading?: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchData: () => void;
   handleClose: () => void;
   scrollUp: () => void;
 }
@@ -14,10 +14,10 @@ interface AddRoleProps {
 export default function AddRoleModal({
   isLoading,
   setIsLoading,
+  fetchData,
   handleClose,
   scrollUp,
 }: AddRoleProps) {
-  const { fetchRoles } = useLibrariesContext();
   const [errors, setErrors] = useState(null);
   const [formError, setFormError] = useState('');
 
@@ -25,6 +25,7 @@ export default function AddRoleModal({
     role: '',
     allowGradingSystem: false,
     allowInventorySystemAccess: false,
+    allowInventorySystemView: false,
     allowInventorySystemAdd: false,
     allowInventorySystemEdit: false,
     allowInventorySystemDelete: false,
@@ -33,18 +34,21 @@ export default function AddRoleModal({
     allowRequestForPurchaseAccess: false,
     allowRequestForPurchaseAdd: false,
     allowRequestForPurchaseEdit: false,
+    allowRequestForPurchaseDelete: false,
     allowRequestForPurchaseCancel: false,
     allowRequestForPurchasePost: false,
     allowRequestForPurchaseSendEmail: false,
     allowFixedAssetAccess: false,
     allowFixedAssetAdd: false,
     allowFixedAssetEdit: false,
+    allowFixedAssetDelete: false,
     allowFixedAssetCancel: false,
     allowFixedAssetPost: false,
     allowFixedAssetSendEmail: false,
     allowUMAccess: false,
     allowUMAdd: false,
     allowUMEdit: false,
+    allowUMDelete: false,
     allowLibrariesAccess: false,
     allowLibrariesAdd: false,
     allowLibrariesEdit: false,
@@ -69,17 +73,9 @@ export default function AddRoleModal({
     }
 
     try {
-      await axiosInstance.post('/assets/addRole', form);
+      await axiosInstance.post('/roles/addRole', form);
 
-      const reloadRoles = async () => {
-        try {
-          await Promise.all([fetchRoles()]);
-        } catch (error) {
-          console.error('Failed to load asset form libraries:', error);
-        }
-      };
-
-      reloadRoles();
+      fetchData();
       handleClose();
     } catch (err: { message: string } | unknown) {
       setFormError((err as { message: string }).message || 'Failed to save Role');
@@ -116,6 +112,7 @@ export default function AddRoleModal({
             value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value })}
           />
+          {errors?.role && <p className="mt-0.5 text-xs text-red-500">{errors?.role}</p>}
         </div>
 
         {/* Permissions */}
@@ -172,6 +169,20 @@ export default function AddRoleModal({
                     className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
                   />
                   Access
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={form.allowInventorySystemView}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        allowInventorySystemView: e.target.checked || false,
+                      })
+                    }
+                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
+                  />
+                  View
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-xs">
                   <input
@@ -294,36 +305,20 @@ export default function AddRoleModal({
                   />
                   Edit
                 </label>
-                {/* <label className="flex cursor-pointer items-center gap-2 text-xs">
-                            <input
-                              type="checkbox"
-                              checked={form.allowRequestForPurchaseDelete}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  allowRequestForPurchaseDelete:
-                                    e.target.checked || false,
-                                })
-                              }
-                              className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
-                            />
-                            Delete
-                          </label>
-                          <label className="flex cursor-pointer items-center gap-2 text-xs">
-                            <input
-                              type="checkbox"
-                              checked={form.allowRequestForPurchaseVoid}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  allowRequestForPurchaseVoid:
-                                    e.target.checked || false,
-                                })
-                              }
-                              className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
-                            />
-                            Void
-                          </label> */}
+                <label className="flex cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={form.allowRequestForPurchaseDelete}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        allowRequestForPurchaseDelete: e.target.checked || false,
+                      })
+                    }
+                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
+                  />
+                  Delete
+                </label>
               </div>
             </div>
 
@@ -374,6 +369,20 @@ export default function AddRoleModal({
                     className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
                   />
                   Edit
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={form.allowFixedAssetDelete}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        allowFixedAssetDelete: e.target.checked || false,
+                      })
+                    }
+                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
+                  />
+                  Delete
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-xs">
                   <input
@@ -467,6 +476,20 @@ export default function AddRoleModal({
                     className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
                   />
                   Edit
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={form.allowUMDelete}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        allowUMDelete: e.target.checked || false,
+                      })
+                    }
+                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
+                  />
+                  Delete
                 </label>
               </div>
             </div>

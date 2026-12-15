@@ -1,17 +1,11 @@
 'use client';
 
 import { createContext, useContext, useState } from 'react';
-import type { Roles } from '../types/roles';
-
-type User = {
-  uuid: string;
-  username: string;
-  role: Roles[];
-};
+import type { AccountsFields } from '../types/accounts';
 
 type UserContextType = {
-  user: User | null;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
+  user: AccountsFields | null;
+  setUser: React.Dispatch<React.SetStateAction<AccountsFields | null>>;
   isAuthenticated: boolean;
   setIsAuthenticated: React.Dispatch<React.SetStateAction<boolean>>;
 };
@@ -19,7 +13,7 @@ type UserContextType = {
 const UserContext = createContext<UserContextType | null>(null);
 
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AccountsFields | null>(null);
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     const saved = localStorage.getItem('ams_auth');

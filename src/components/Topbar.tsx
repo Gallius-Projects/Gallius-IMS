@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom';
-import { Sun, Moon, Bell, LogOut, Search } from 'lucide-react';
+import { Sun, Moon, LogOut, Search } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useState } from 'react';
 import axiosInstance from '../utils/axiosInstance';
@@ -120,7 +120,7 @@ export function Topbar({ onLogout }: TopbarProps) {
         </button>
 
         {/* Notifications */}
-        <button
+        {/* <button
           className="relative flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-200"
           style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }}
           onMouseEnter={(e) => {
@@ -139,11 +139,11 @@ export function Topbar({ onLogout }: TopbarProps) {
             className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full"
             style={{ backgroundColor: 'var(--accent)' }}
           />
-        </button>
+        </button> */}
 
         {/* Avatar */}
         <div
-          className="text-uppercase flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg text-xs font-bold text-white"
+          className="text-uppercase flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-xs font-bold text-white"
           style={{ backgroundColor: 'var(--accent)' }}
         >
           {user?.employee?.firstName[0]}

@@ -8,10 +8,11 @@ export interface PositionsFields {
   department: DepartmentsFields;
   createdAt: Date;
   updatedAt: Date;
+  updatedBy: Date;
   adminLogs: AdminLogs;
 }
 
 export type PositionFormData = Omit<
   PositionsFields,
-  'id' | 'department' | 'createdAt' | 'adminLogs'
+  'id' | 'department' | 'createdAt' | 'updatedAt' | 'updatedBy' | 'adminLogs'
 >;

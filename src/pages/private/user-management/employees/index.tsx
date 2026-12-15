@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, Eye, Pencil, Trash2, Filter, X } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, Filter, X } from 'lucide-react';
 import type { EmployeesFields } from '../../../../types/employees';
 import { StatusBadge } from '../../../../components/ui/Badge';
 import { Modal } from '../../../../components/ui/Modal';
@@ -13,7 +13,7 @@ import axiosInstance from '../../../../utils/axiosInstance';
 import EmployeesFilterModal from '../../../../components/modals/user-management/employees/employees-filter-modal';
 
 export function EmployeesPage() {
-  const { isAuthenticated } = useUserContext();
+  const { user, isAuthenticated } = useUserContext();
 
   const [employees, setEmployees] = useState<EmployeesFields>([]);
   const [search, setSearch] = useState('');
@@ -157,8 +157,8 @@ export function EmployeesPage() {
       render: (employee) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {employee?.accountLogs?.updatedAt
-              ? dayjs(employee?.accountLogs?.updatedAt).format('YYYY-MM-DD HH:mm:ss A')
+            {employee?.updatedAt
+              ? dayjs(employee?.updatedAt).format('YYYY-MM-DD HH:mm:ss A')
               : '--'}
           </p>
         </div>
@@ -171,21 +171,25 @@ export function EmployeesPage() {
       className: 'text-center',
       render: (employee) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(employee)}
-            title="Edit Employee"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowUMEdit && (
+            <button
+              onClick={() => handleEdit(employee)}
+              title="Edit Employee"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(employee.id)}
-            title="Delete Employee"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowUMDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(employee.id)}
+              title="Delete Employee"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

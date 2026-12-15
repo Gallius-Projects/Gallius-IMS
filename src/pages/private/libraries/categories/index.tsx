@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import axiosInstance from '../../../../utils/axiosInstance';
 
 export function CategoriesPage() {
-  const { isAuthenticated } = useUserContext();
+  const { user, isAuthenticated } = useUserContext();
   const [categories, setCategories] = useState<CategoriesFields>([]);
 
   const [search, setSearch] = useState('');
@@ -72,27 +72,44 @@ export function CategoriesPage() {
       ),
     },
     {
+      key: 'updatedAt',
+      header: 'Updated At',
+      render: (category) => (
+        <div>
+          <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            {category?.updatedAt
+              ? dayjs(category?.updatedAt).format('YYYY-MM-DD HH:mm:ss A')
+              : '--'}
+          </p>
+        </div>
+      ),
+    },
+    {
       key: 'actions',
       header: 'Actions',
       headerClassName: 'text-center',
       className: 'text-center',
       render: (category) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(category)}
-            title="Edit asset"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowLibrariesEdit && (
+            <button
+              onClick={() => handleEdit(category)}
+              title="Edit asset"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(category.id)}
-            title="Delete asset"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowLibrariesDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(category.id)}
+              title="Delete asset"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

@@ -1,29 +1,5 @@
+import type { EmployeesFields } from './employees';
 import type { InventoryLogs } from './inventoryLogs';
-
-interface Employees {
-  id: number;
-  employeeId: string;
-  firstName: string;
-  lastName: string;
-  middleName: string;
-  suffix: string;
-  officeId: number | null;
-  office: {
-    name: string;
-  };
-  departmentId: number | null;
-  department: {
-    name: string;
-  };
-  positionId: number | null;
-  position: {
-    name: string;
-  };
-  status: boolean;
-  accounts: {
-    uuid: string;
-  };
-}
 
 export interface AssetsFields {
   id: number;
@@ -50,14 +26,15 @@ export interface AssetsFields {
   assetCondition?: string;
   isNew?: boolean;
   assignedTo?: number | null;
-  assignedEmp?: Employees | null;
+  assignedEmp?: EmployeesFields | null;
   deployedById?: number | null;
-  deployedBy?: Employees | null;
+  deployedBy?: EmployeesFields | null;
   warrantyExpiry: Date | null;
-  updatedBy: string;
   description: string | null;
   remarks: string | null;
   createdAt: Date;
+  updatedAt: Date;
+  updatedBy: string;
   inventoryLogs: InventoryLogs;
 }
 
@@ -72,6 +49,7 @@ export type AssetFormData = Omit<
   | 'assignedEmp'
   | 'deployedBy'
   | 'createdAt'
+  | 'updatedAt'
   | 'updatedBy'
   | 'inventoryLogs'
 >;

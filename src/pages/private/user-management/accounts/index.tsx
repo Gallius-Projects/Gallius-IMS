@@ -13,7 +13,7 @@ import axiosInstance from '../../../../utils/axiosInstance';
 import AccountsFilterModal from '../../../../components/modals/user-management/roles/accounts-filter-modal';
 
 export function AccountsPage() {
-  const { isAuthenticated } = useUserContext();
+  const { user, isAuthenticated } = useUserContext();
 
   const [accounts, setAccounts] = useState<AccountsFields>([]);
   const [search, setSearch] = useState('');
@@ -129,9 +129,7 @@ export function AccountsPage() {
       render: (account) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {account?.accountLogs?.updatedAt
-              ? dayjs(account?.accountLogs?.updatedAt).format('YYYY-MM-DD HH:mm:ss A')
-              : '--'}
+            {account?.updatedAt ? dayjs(account?.updatedAt).format('YYYY-MM-DD HH:mm:ss A') : '--'}
           </p>
         </div>
       ),
@@ -139,25 +137,29 @@ export function AccountsPage() {
     {
       key: 'actions',
       header: 'Actions',
-      headerClassName: 'text-center',
+      headerClassName: 'text-center flex items-center justify-center',
       className: 'text-center',
       render: (account) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(account)}
-            title="Edit Account"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowUMEdit && (
+            <button
+              onClick={() => handleEdit(account)}
+              title="Edit Account"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(account.id)}
-            title="Delete Account"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowUMDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(account.id)}
+              title="Delete Account"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

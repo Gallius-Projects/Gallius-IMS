@@ -8,7 +8,12 @@ export interface SuppliersFields {
   email: string;
   address: string;
   createdAt: Date;
+  updatedAt: Date;
+  updatedBy: string;
   adminLogs: AdminLogs;
 }
 
-export type SupplierFormData = Omit<SuppliersFields, 'id' | 'createdAt' | 'adminLogs'>;
+export type SupplierFormData = Omit<
+  SuppliersFields,
+  'id' | 'createdAt' | 'updatedAt' | 'updatedBy' | 'adminLogs'
+>;

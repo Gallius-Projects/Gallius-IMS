@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import axiosInstance from '../../../../utils/axiosInstance';
 
 export function RolesPage() {
-  const { isAuthenticated } = useUserContext();
+  const { user, isAuthenticated } = useUserContext();
 
   const [roles, setRoles] = useState<RolesFields>([]);
   const [search, setSearch] = useState('');
@@ -32,7 +32,7 @@ export function RolesPage() {
     setAddModalOpen(true);
   };
 
-  const handleEdit = (role: Roles) => {
+  const handleEdit = (role: RolesFields) => {
     setEditingRole(role);
     setEditModalOpen(true);
   };
@@ -48,7 +48,7 @@ export function RolesPage() {
 
       setRoles(response.data);
     } catch (err: { message: string } | unknown) {
-      console.error('Fetch Positions error:', err);
+      console.error('Fetch Roles error:', err);
       setError(
         (err as { message: string }).message ||
           'Could not connect to the database. Make sure MySQL is running.'
@@ -67,7 +67,7 @@ export function RolesPage() {
     }
   }, [fetchRoles, isAuthenticated]);
 
-  const columns: Column<Roles>[] = [
+  const columns: Column<RolesFields>[] = [
     {
       key: 'role',
       header: 'Role',
@@ -96,9 +96,7 @@ export function RolesPage() {
       render: (role) => (
         <div>
           <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            {role?.accountLogs?.updatedAt
-              ? dayjs(role?.accountLogs?.updatedAt).format('YYYY-MM-DD HH:mm:ss A')
-              : '--'}
+            {role?.updatedAt ? dayjs(role?.updatedAt).format('YYYY-MM-DD HH:mm:ss A') : '--'}
           </p>
         </div>
       ),
@@ -106,29 +104,52 @@ export function RolesPage() {
     {
       key: 'actions',
       header: 'Actions',
-      headerClassName: 'text-center',
+      headerClassName: 'flex items-center justify-center',
       className: 'text-center',
       render: (role) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => handleEdit(role)}
-            title="Edit Role"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowUMEdit && (
+            <button
+              onClick={() => handleEdit(role)}
+              title="Edit Role"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(role.id)}
-            title="Delete Role"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowUMEdit && (
+            <button
+              onClick={() => setDeleteConfirmId(role.id)}
+              title="Delete Role"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },
   ];
+
+  const handleDelete = async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      await axiosInstance.delete(`/roles/deleteRole/${deleteConfirmId}`);
+
+      setDeleteConfirmId(null);
+      fetchRoles();
+    } catch (err: { message: string } | unknown) {
+      console.error('Delete Role error:', err);
+      setError(
+        (err as { message: string }).message ||
+          'Could not connect to the database. Make sure MySQL is running.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -181,6 +202,7 @@ export function RolesPage() {
         <AddRoleModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchRoles}
           handleClose={() => setAddModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -196,6 +218,7 @@ export function RolesPage() {
           initialData={editingRole}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          fetchData={fetchRoles}
           handleClose={() => setEditModalOpen(false)}
           scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
         />
@@ -207,12 +230,13 @@ export function RolesPage() {
         onClose={() => setDeleteConfirmId(null)}
         title="Confirm Delete"
         size="sm"
+        scrollUp={scrollUp}
       >
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             Are you sure you want to delete{' '}
             <strong style={{ color: 'var(--text-primary)' }}>
-              {roles.find((a) => a.id === deleteConfirmId)?.firstName}
+              {roles.find((a) => a.id === deleteConfirmId)?.role}
             </strong>
             ? This action cannot be undone.
           </p>
@@ -220,7 +244,7 @@ export function RolesPage() {
             <button onClick={() => setDeleteConfirmId(null)} className="btn-ghost">
               Cancel
             </button>
-            <button className="btn-danger">
+            <button className="btn-danger" onClick={() => handleDelete()}>
               <Trash2 size={14} />
               Delete
             </button>

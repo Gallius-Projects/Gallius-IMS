@@ -13,15 +13,9 @@ import AddItemModal from '../../../../components/modals/assets/add-asset-modal';
 import EditItemModal from '../../../../components/modals/assets/edit-asset-modal';
 import AssetFilterModal from '../../../../components/modals/assets/asset-filter-modal';
 
-interface AssetsPageProps {
-  onAdd: (asset: AssetsFields) => void;
-  onUpdate: (updated: AssetsFields, old: AssetsFields) => void;
-  onDelete: (id: string) => void;
-}
-
 const PAGE_SIZE = 10;
 
-export function AssetsPage({ onDelete }: AssetsPageProps) {
+export function AssetsPage() {
   const navigate = useNavigate();
 
   const { user, isAuthenticated } = useUserContext();
@@ -215,27 +209,29 @@ export function AssetsPage({ onDelete }: AssetsPageProps) {
             <Eye size={14} />
           </button>
 
-          <button
-            onClick={() => handleEdit(asset)}
-            title="Edit asset"
-            className="table-action-btn cursor-pointer"
-          >
-            <Pencil size={14} />
-          </button>
+          {user?.role?.allowInventorySystemEdit && (
+            <button
+              onClick={() => handleEdit(asset)}
+              title="Edit asset"
+              className="table-action-btn cursor-pointer"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
 
-          <button
-            onClick={() => setDeleteConfirmId(asset.id)}
-            title="Delete asset"
-            className="table-action-btn delete cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {user?.role?.allowInventorySystemDelete && (
+            <button
+              onClick={() => setDeleteConfirmId(asset.id)}
+              title="Delete asset"
+              className="table-action-btn delete cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },
   ];
-
-  console.log({ categoryFilter, officeFilter, statusFilter });
 
   return (
     <div className="space-y-5">
