@@ -122,8 +122,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           {/* Description */}
           <div>
             <h1 className="fade-in-animation font-Poppins text-2xl text-[clamp(15px,2vw,20px)]">
-              Welcome to the Inventory Management System, sign in to manage products, monitor stock
-              levels, and keep your inventory organized.
+              Welcome to the Gallius' Asset Management System, sign in to manage products, monitor
+              stock levels, and keep your inventory organized.
             </h1>
           </div>
         </div>

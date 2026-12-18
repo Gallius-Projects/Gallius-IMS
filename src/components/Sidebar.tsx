@@ -20,100 +20,6 @@ import {
 import { useState } from 'react';
 import { useUserContext } from '../contexts/UserContext';
 
-const NAV_ITEMS = [
-  {
-    label: 'Dashboard',
-    to: '/dashboard',
-    icon: LayoutDashboard,
-    category: 'home',
-    access: ['superadmin', 'admin', 'user'],
-  },
-  {
-    label: 'Assets',
-    to: '/assets',
-    icon: PackageSearch,
-    category: 'inventory',
-    access: ['superadmin', 'admin'],
-  },
-  {
-    label: 'Transactions',
-    to: '/transactions',
-    icon: ArrowLeftRight,
-    category: 'inventory',
-    access: ['superadmin', 'admin'],
-  },
-  {
-    label: 'Employees',
-    to: '/um/employees',
-    icon: LucideIdCard,
-    category: 'user-management',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Accounts',
-    to: '/um/accounts',
-    icon: LucideUser2,
-    category: 'user-management',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Departments',
-    to: '/libraries/departments',
-    icon: LucideBuilding2,
-    category: 'libraries',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Categories',
-    to: '/libraries/categories',
-    icon: LucideTags,
-    category: 'libraries',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Brands',
-    to: '/libraries/brands',
-    icon: LucideAward,
-    category: 'libraries',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Locations',
-    to: '/libraries/locations',
-    icon: LucideMapPin,
-    category: 'libraries',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Offices',
-    to: '/libraries/offices',
-    icon: LucideBuilding,
-    category: 'libraries',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Suppliers',
-    to: '/libraries/suppliers',
-    icon: LucideTruck,
-    category: 'libraries',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Roles',
-    to: '/um/roles',
-    icon: LucideCog,
-    category: 'user-management',
-    access: ['superadmin'],
-  },
-  {
-    label: 'Positions',
-    to: '/um/positions',
-    icon: LucideUserRoundCog,
-    category: 'user-management',
-    access: ['superadmin'],
-  },
-];
-
 interface SidebarProps {
   sidebarRef: React.RefObject<HTMLDivElement | null>;
   isSidebarExpanded: boolean;
@@ -124,6 +30,100 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
   const location = useLocation();
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
+  const NAV_ITEMS = [
+    {
+      label: 'Dashboard',
+      to: '/dashboard',
+      icon: LayoutDashboard,
+      category: 'home',
+      access: true,
+    },
+    {
+      label: 'Assets',
+      to: '/assets',
+      icon: PackageSearch,
+      category: 'inventory',
+      access: user?.role?.allowInventorySystemAccess,
+    },
+    {
+      label: 'Transactions',
+      to: '/transactions',
+      icon: ArrowLeftRight,
+      category: 'inventory',
+      access: user?.role?.allowInventorySystemViewAuditTrail,
+    },
+    {
+      label: 'Employees',
+      to: '/um/employees',
+      icon: LucideIdCard,
+      category: 'user-management',
+      access: user?.role?.allowUMAccess,
+    },
+    {
+      label: 'Accounts',
+      to: '/um/accounts',
+      icon: LucideUser2,
+      category: 'user-management',
+      access: user?.role?.allowUMAccess,
+    },
+    {
+      label: 'Departments',
+      to: '/libraries/departments',
+      icon: LucideBuilding2,
+      category: 'libraries',
+      access: user?.role?.allowLibrariesAccess,
+    },
+    {
+      label: 'Categories',
+      to: '/libraries/categories',
+      icon: LucideTags,
+      category: 'libraries',
+      access: user?.role?.allowLibrariesAccess,
+    },
+    {
+      label: 'Brands',
+      to: '/libraries/brands',
+      icon: LucideAward,
+      category: 'libraries',
+      access: user?.role?.allowLibrariesAccess,
+    },
+    {
+      label: 'Locations',
+      to: '/libraries/locations',
+      icon: LucideMapPin,
+      category: 'libraries',
+      access: user?.role?.allowLibrariesAccess,
+    },
+    {
+      label: 'Offices',
+      to: '/libraries/offices',
+      icon: LucideBuilding,
+      category: 'libraries',
+      access: user?.role?.allowLibrariesAccess,
+    },
+    {
+      label: 'Suppliers',
+      to: '/libraries/suppliers',
+      icon: LucideTruck,
+      category: 'libraries',
+      access: user?.role?.allowLibrariesAccess,
+    },
+    {
+      label: 'Roles',
+      to: '/um/roles',
+      icon: LucideCog,
+      category: 'user-management',
+      access: user?.role?.allowUMAccess,
+    },
+    {
+      label: 'Positions',
+      to: '/um/positions',
+      icon: LucideUserRoundCog,
+      category: 'user-management',
+      access: user?.role?.allowUMAccess,
+    },
+  ];
+
   const groupedNavItems = Object.entries(
     NAV_ITEMS.reduce(
       (groups, item) => {
@@ -133,29 +133,33 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
           groups[category] = [];
         }
 
-        groups[category].push(item);
+        if (item.access) {
+          groups[category].push(item);
+        }
 
         return groups;
       },
       {} as Record<string, typeof NAV_ITEMS>
     )
-  ).sort(([a], [b]) => {
-    const priority = ['Home', 'Inventory'];
+  )
+    .sort(([a], [b]) => {
+      const priority = ['Home', 'Inventory'];
 
-    const indexA = priority.indexOf(a);
-    const indexB = priority.indexOf(b);
+      const indexA = priority.indexOf(a);
+      const indexB = priority.indexOf(b);
 
-    if (indexA !== -1 || indexB !== -1) {
-      return (indexA === -1 ? Infinity : indexA) - (indexB === -1 ? Infinity : indexB);
-    }
+      if (indexA !== -1 || indexB !== -1) {
+        return (indexA === -1 ? Infinity : indexA) - (indexB === -1 ? Infinity : indexB);
+      }
 
-    return a.localeCompare(b);
-  });
+      return a.localeCompare(b);
+    })
+    .filter((nav) => nav[1].length !== 0);
 
   return (
     <aside
       ref={sidebarRef}
-      className={`w-0 overflow-y-auto transition-all duration-300 ${isSidebarExpanded ? 'w-[250px]' : 'w-0'} h-fullflex-shrink-0 flex flex-col`}
+      className={`sticky w-0 overflow-y-auto transition-all duration-300 ${isSidebarExpanded ? 'w-[250px]' : 'w-0'} h-fullflex-shrink-0 flex flex-col`}
     >
       {/* Logo */}
       <div
@@ -225,7 +229,7 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
                         to={item.to}
                         className={`nav-item group ${isActive ? 'active' : ''}`}
                       >
-                        <Icon size={17} className="flex-shrink-0" />
+                        <Icon size={17} className="shrink-0" />
                         <span className="flex-1">{item.label}</span>
                         {isActive && <ChevronRight size={14} className="opacity-60" />}
                       </NavLink>
@@ -263,6 +267,9 @@ export function Sidebar({ sidebarRef, isSidebarExpanded }: SidebarProps) {
               </p>
               <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
                 {user?.username}
+              </p>
+              <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                {user?.role?.role}
               </p>
             </div>
           </div>

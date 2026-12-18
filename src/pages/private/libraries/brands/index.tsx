@@ -160,10 +160,13 @@ export function BrandsPage() {
           <h1 className="page-title">Brands</h1>
           <p className="page-subtitle">{brands.length} total brands registered</p>
         </div>
-        <button onClick={handleAdd} className="btn-primary shrink-0">
-          <Plus size={16} />
-          Add Brand
-        </button>
+
+        {user?.role?.allowLibrariesAdd && (
+          <button onClick={handleAdd} className="btn-primary shrink-0">
+            <Plus size={16} />
+            Add Brand
+          </button>
+        )}
       </div>
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">

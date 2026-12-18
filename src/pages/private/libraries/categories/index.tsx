@@ -172,10 +172,13 @@ export function CategoriesPage() {
           <h1 className="page-title">Categories</h1>
           <p className="page-subtitle">{categories.length} total categories registered</p>
         </div>
-        <button onClick={handleAdd} className="btn-primary shrink-0">
-          <Plus size={16} />
-          Add Category
-        </button>
+
+        {user?.role?.allowLibrariesAdd && (
+          <button onClick={handleAdd} className="btn-primary shrink-0">
+            <Plus size={16} />
+            Add Category
+          </button>
+        )}
       </div>
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">

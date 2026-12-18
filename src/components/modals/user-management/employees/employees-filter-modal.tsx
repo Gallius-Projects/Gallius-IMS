@@ -2,7 +2,6 @@ import { Loader2, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useLibrariesContext } from '../../../../contexts/LibrariesContext';
 import '../../../../App.css';
-import { useUserContext } from '../../../../contexts/UserContext';
 import SearchableDropdown from '../../../textfields/searchable-dropdown';
 import NormalDropdown from '../../../textfields/normal-dropdown';
 
@@ -25,7 +24,6 @@ export default function EmployeesFilterModal({
   handleClose,
   handleSet,
 }: EmployeesFilterModalProps) {
-  const { user } = useUserContext();
   const { departments, positions, offices } = useLibrariesContext();
 
   const [search, setSearch] = useState('');
@@ -64,6 +62,9 @@ export default function EmployeesFilterModal({
           <input
             type="text"
             placeholder="Search by first name, last name, middle name, suffix..."
+            style={{
+              backgroundColor: 'var(--bg-secondary)',
+            }}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"

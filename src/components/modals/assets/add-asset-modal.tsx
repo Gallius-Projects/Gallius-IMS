@@ -64,16 +64,17 @@ export default function AddAssetModal({
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Name is required';
+    if (!form.name.trim()) e.name = 'Asset Name is required';
     if (!form.categoryId) e.categoryId = 'Category is required';
-    if (!form.supplierId) e.supplier = 'Supplier is required';
-    if (!form.officeId) e.office = 'Office is required';
-    if (!form.locationId) e.location = 'Location is required';
+    if (!form.supplierId) e.supplierId = 'Supplier is required';
+    if (!form.officeId) e.officeId = 'Office is required';
+    if (!form.locationId) e.locationId = 'Location is required';
     if (!form.serialNumber.trim()) e.serialNumber = 'Serial number is required';
     if (form.purchasePrice < 0) e.purchasePrice = 'Price is invalid';
-    if (!form.datePurchased) e.datePurchased = 'Purchased Date is required';
-    if (!form.invoiceNo) e.invoiceNo = 'Invoice Number is required';
+    if (form.datePurchased) e.datePurchased = 'Purchased Date is required';
+    if (form.invoiceNo) e.invoiceNo = 'Invoice Number is required';
     setErrors(e);
+    scrollUp?.();
     return Object.keys(e).length === 0;
   };
 

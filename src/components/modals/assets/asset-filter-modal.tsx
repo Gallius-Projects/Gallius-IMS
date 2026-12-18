@@ -1,6 +1,5 @@
 import { Loader2, Search } from 'lucide-react';
 import { useState } from 'react';
-import { useUserContext } from '../../../contexts/UserContext';
 import { useLibrariesContext } from '../../../contexts/LibrariesContext';
 import '../../../App.css';
 import { STATUS_LIST } from '../../../types/asset';
@@ -25,8 +24,7 @@ export default function AssetFilterModal({
   handleClose,
   handleSet,
 }: AssetFilterModalProps) {
-  const { user } = useUserContext();
-  const { categories, brands, locations, suppliers, offices, employees } = useLibrariesContext();
+  const { categories, offices } = useLibrariesContext();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -63,9 +61,10 @@ export default function AssetFilterModal({
             <input
               type="text"
               placeholder="Search hostname, serial #, description, remarks, name..."
+              style={{ backgroundColor: 'var(--bg-secondary)' }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"
+              className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:text-white"
             />
           </div>
         </div>

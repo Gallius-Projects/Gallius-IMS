@@ -15,7 +15,7 @@ import axios from 'axios';
 interface EditAssetModalProps {
   initialData: AssetsFields;
   isLoading?: boolean;
-  setisLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   handleClose: () => void;
   fetchAssets?: () => void;
   scrollUp?: () => void;
@@ -24,17 +24,16 @@ interface EditAssetModalProps {
 export default function EditAssetModal({
   initialData,
   isLoading = false,
-  setisLoading,
+  setIsLoading,
   handleClose,
   fetchAssets = () => {},
   scrollUp,
 }: EditAssetModalProps) {
   const { user } = useUserContext();
+
   const { categories, brands, locations, suppliers, offices, employees } = useLibrariesContext();
 
   const [editNewAsset, setEditNewAsset] = useState(false);
-
-  console.log(initialData);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
@@ -52,37 +51,38 @@ export default function EditAssetModal({
     officeId: initialData?.officeId ?? null,
     supplierId: initialData?.supplierId ?? null,
     invoiceNo: initialData?.invoiceNo ?? null,
-    dateDeployed: initialData?.dateDeployed ? initialData.dateDeployed.slice(0, 10) : null,
-    datePurchased: initialData?.datePurchased ? initialData.datePurchased.slice(0, 10) : null,
+    dateDeployed: initialData?.dateDeployed ? initialData.dateDeployed : null,
+    datePurchased: initialData?.datePurchased ? initialData.datePurchased : null,
     purchasePrice: initialData?.purchasePrice ?? 0,
     assetCondition: initialData?.assetCondition ?? CONDITION_LIST[0].toUpperCase(),
     isNew: initialData?.isNew ?? true,
     assignedTo: initialData?.assignedTo ?? null,
     deployedById: initialData?.deployedById ?? null,
-    warrantyExpiry: initialData?.warrantyExpiry ? initialData.warrantyExpiry.slice(0, 10) : '',
+    warrantyExpiry: initialData?.warrantyExpiry ? initialData.warrantyExpiry : '',
     description: initialData?.description ?? '',
     remarks: initialData?.remarks ?? '',
   });
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.categoryId) e.location = 'Catgory is required';
-    if (!form.supplierId) e.supplier = 'Supplier is required';
-    if (!form.officeId) e.office = 'Office is required';
-    if (!form.locationId) e.location = 'Location is required';
+    if (!form.name.trim()) e.name = 'Asset Name is required';
+    if (!form.categoryId) e.categoryId = 'Category is required';
+    if (!form.supplierId) e.supplierId = 'Supplier is required';
+    if (!form.officeId) e.officeId = 'Office is required';
+    if (!form.locationId) e.locationId = 'Location is required';
     if (!form.serialNumber.trim()) e.serialNumber = 'Serial number is required';
     if (form.purchasePrice < 0) e.purchasePrice = 'Price is invalid';
-    if (form.datePurchased) e.datePurchased = 'Purchased Date is required';
-    if (form.invoiceNo) e.invoiceNo = 'Invoice Number is required';
+    if (!form.datePurchased) e.datePurchased = 'Purchased Date is required';
+    if (!form.invoiceNo) e.invoiceNo = 'Invoice Number is required';
     setErrors(e);
+    scrollUp?.();
     return Object.keys(e).length === 0;
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    setisLoading(true);
+    setIsLoading(true);
 
     if (!validate()) {
       setIsLoading(false);
@@ -90,7 +90,7 @@ export default function EditAssetModal({
     }
 
     try {
-      await axiosInstance.post('/assets/updateAsset', { ...form, updatedBy: user.uuid });
+      await axiosInstance.put(`/assets/updateAsset/${initialData?.id}`, form);
       handleClose();
 
       fetchAssets();
@@ -102,13 +102,12 @@ export default function EditAssetModal({
       }
       scrollUp?.();
     } finally {
-      setisLoading(false);
+      setIsLoading(false);
     }
   };
 
   const handleAssetTag = async () => {
     if (form.categoryId && form.officeId && form.locationId && form.isNew) {
-      console.log('Generating new asset tag');
       const params = {
         officeId: form.officeId,
         categoryId: form.categoryId,
@@ -141,6 +140,8 @@ export default function EditAssetModal({
       handleAssetTag();
     }
   }, [form.categoryId, form.officeId, form.locationId, form.isNew]);
+
+  console.log(form?.datePurchased);
 
   return (
     <form onSubmit={handleFormSubmit}>

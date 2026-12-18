@@ -11,7 +11,7 @@ import { useUserContext } from '../../../../contexts/UserContext';
 import axiosInstance from '../../../../utils/axiosInstance';
 
 export function OfficesPage() {
-  const { isAuthenticated } = useUserContext();
+  const { user, isAuthenticated } = useUserContext();
   const [offices, setOffices] = useState<OfficesFields>([]);
 
   const [search, setSearch] = useState('');
@@ -167,10 +167,13 @@ export function OfficesPage() {
           <h1 className="page-title">Offices</h1>
           <p className="page-subtitle">{offices.length} total offices registered</p>
         </div>
-        <button onClick={handleAdd} className="btn-primary shrink-0">
-          <Plus size={16} />
-          Add Office
-        </button>
+
+        {user?.role?.allowLibrariesAdd && (
+          <button onClick={handleAdd} className="btn-primary shrink-0">
+            <Plus size={16} />
+            Add Office
+          </button>
+        )}
       </div>
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">

@@ -148,7 +148,10 @@ export function TransactionsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"
+            className="w-full rounded-md border border-slate-200 py-2 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:text-white"
+            style={{
+              backgroundColor: 'var(--bg-secondary)',
+            }}
             placeholder="Search by asset name, tag, notes, or performer..."
           />
         </div>
@@ -219,7 +222,7 @@ export function TransactionsPage() {
                   className="card flex items-start gap-4 p-4 transition-all duration-200 hover:border-purple-200 dark:hover:border-purple-900"
                 >
                   {/* Action badge */}
-                  <div className="mt-0.5 flex-shrink-0">
+                  <div className="mt-0.5 shrink-0">
                     <span
                       className={`rounded-full px-2 py-1 text-[10px] font-bold ${ACTION_BG[txn.actionCode] || ACTION_BG.UPDATED}`}
                     >
@@ -251,9 +254,9 @@ export function TransactionsPage() {
                         by {txn?.involvedUser && `${txn?.involvedUser?.employee?.firstName}`}
                       </span>
                     </div>
-                    {txn.notes && (
+                    {txn.activity && (
                       <p className="mt-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        {txn.notes}
+                        {txn.activity}
                       </p>
                     )}
                   </div>

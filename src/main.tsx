@@ -38,11 +38,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <ErrorBoundary FallbackComponent={Fallback}>
       <BrowserRouter>
         <ThemeProvider>
-          <LibrariesProvider>
-            <UserProvider>
+          <UserProvider>
+            <LibrariesProvider>
               <App />
-            </UserProvider>
-          </LibrariesProvider>
+            </LibrariesProvider>
+          </UserProvider>
         </ThemeProvider>
       </BrowserRouter>
     </ErrorBoundary>

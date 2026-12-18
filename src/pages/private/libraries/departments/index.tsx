@@ -173,10 +173,13 @@ export function DepartmentsPage() {
           <h1 className="page-title">Departments</h1>
           <p className="page-subtitle">{departments.length} total departments registered</p>
         </div>
-        <button onClick={handleAdd} className="btn-primary shrink-0">
-          <Plus size={16} />
-          Add Department
-        </button>
+
+        {user?.role?.allowLibrariesAdd && (
+          <button onClick={handleAdd} className="btn-primary shrink-0">
+            <Plus size={16} />
+            Add Department
+          </button>
+        )}
       </div>
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">

@@ -55,6 +55,8 @@ export default function AccountsFilterModal({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pr-4 pl-9 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-800 dark:bg-slate-800 dark:text-white"
+
+              style={{ backgroundColor: 'var(--bg-secondary)' }}
             />
           </div>
         </div>

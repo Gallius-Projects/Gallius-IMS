@@ -5,6 +5,7 @@ export interface RolesFields {
   role: string;
   allowGradingSystem: boolean;
   allowInventorySystemAccess: boolean;
+  allowInventorySystemAttach: boolean;
   allowInventorySystemView: boolean;
   allowInventorySystemAdd: boolean;
   allowInventorySystemEdit: boolean;

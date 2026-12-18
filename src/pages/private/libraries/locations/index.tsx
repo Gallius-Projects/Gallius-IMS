@@ -171,10 +171,13 @@ export function LocationsPage() {
           <h1 className="page-title">Locations</h1>
           <p className="page-subtitle">{locations.length} total locations registered</p>
         </div>
-        <button onClick={handleAdd} className="btn-primary shrink-0">
-          <Plus size={16} />
-          Add Location
-        </button>
+
+        {user?.role?.allowLibrariesAdd && (
+          <button onClick={handleAdd} className="btn-primary shrink-0">
+            <Plus size={16} />
+            Add Location
+          </button>
+        )}
       </div>
       {/* Filters */}
       {/* <div className="card flex flex-col gap-3 p-4 sm:flex-row">

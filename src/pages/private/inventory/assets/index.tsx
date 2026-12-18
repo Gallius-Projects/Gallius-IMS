@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Eye, Pencil, Trash2, Filter, X } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, Trash2, Filter, X, Paperclip } from 'lucide-react';
 import { StatusBadge, ConditionBadge } from '../../../../components/ui/Badge';
 import { Modal } from '../../../../components/ui/Modal';
 import type { Column } from '../../../../components/ui-template/table-template';
@@ -9,9 +9,10 @@ import type { AssetsFields } from '../../../../types/assets';
 import { useUserContext } from '../../../../contexts/UserContext';
 import axiosInstance from '../../../../utils/axiosInstance';
 import type { Pagination } from '../../../../types/pagination';
-import AddItemModal from '../../../../components/modals/assets/add-asset-modal';
-import EditItemModal from '../../../../components/modals/assets/edit-asset-modal';
+import AddAssetModal from '../../../../components/modals/assets/add-asset-modal';
+import EditAssetModal from '../../../../components/modals/assets/edit-asset-modal';
 import AssetFilterModal from '../../../../components/modals/assets/asset-filter-modal';
+import AssetFilesUploadModal from '../../../../components/modals/assets/files-upload-modal';
 
 const PAGE_SIZE = 10;
 
@@ -32,6 +33,7 @@ export function AssetsPage() {
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [filesUploadModalOpen, setFilesUploadModalOpen] = useState(false);
   const [openFilter, setOpenFilter] = useState(false);
 
   const [editingAsset, setEditingAsset] = useState<AssetsFields | null>(null);
@@ -89,6 +91,11 @@ export function AssetsPage() {
   const handleEdit = (asset: AssetsFields) => {
     setEditingAsset(asset);
     setEditModalOpen(true);
+  };
+
+  const handleUploadFiles = (asset: AssetsFields) => {
+    setEditingAsset(asset);
+    setFilesUploadModalOpen(true);
   };
 
   const handleDeleteConfirm = () => {
@@ -201,13 +208,25 @@ export function AssetsPage() {
       className: 'text-center',
       render: (asset) => (
         <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => navigate(`/assets/${asset.id}`)}
-            title="View details"
-            className="table-action-btn cursor-pointer"
-          >
-            <Eye size={14} />
-          </button>
+          {user?.role?.allowInventorySystemAttach && (
+            <button
+              onClick={() => handleUploadFiles(asset)}
+              title="Upload Files"
+              className="table-action-btn cursor-pointer"
+            >
+              <Paperclip size={14} />
+            </button>
+          )}
+
+          {user?.role?.allowInventorySystemView && (
+            <button
+              onClick={() => navigate(`/assets/${asset.id}`)}
+              title="View details"
+              className="table-action-btn cursor-pointer"
+            >
+              <Eye size={14} />
+            </button>
+          )}
 
           {user?.role?.allowInventorySystemEdit && (
             <button
@@ -241,10 +260,12 @@ export function AssetsPage() {
           <h1 className="page-title">Assets</h1>
           <p className="page-subtitle">{assets.length} total assets registered</p>
         </div>
-        <button onClick={handleAdd} className="btn-primary shrink-0">
-          <Plus size={16} />
-          Add Asset
-        </button>
+        {user?.role?.allowInventorySystemAdd && (
+          <button onClick={handleAdd} className="btn-primary shrink-0">
+            <Plus size={16} />
+            Add Asset
+          </button>
+        )}
       </div>
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -313,6 +334,26 @@ export function AssetsPage() {
         />
       </Modal>
 
+      {/* File Upload Modal */}
+      <Modal
+        isOpen={filesUploadModalOpen}
+        onClose={() => setFilesUploadModalOpen(false)}
+        title="Upload Files"
+        size="sm"
+        scrollUp={scrollUp}
+      >
+        <AssetFilesUploadModal
+          assetId={editingAsset?.id}
+          assetName={editingAsset?.name}
+          previouslyAdded={editingAsset?.files}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+          handleClose={() => setFilesUploadModalOpen(false)}
+          fetchAssets={fetchAssets}
+          scrollUp={() => setScrollUp((prev) => (prev ? false : true))}
+        />
+      </Modal>
+
       {/* Add Modal */}
       <Modal
         isOpen={addModalOpen}
@@ -321,7 +362,7 @@ export function AssetsPage() {
         size="lg"
         scrollUp={scrollUp}
       >
-        <AddItemModal
+        <AddAssetModal
           isLoading={isLoading}
           setIsLoading={setIsLoading}
           handleClose={() => setAddModalOpen(false)}
@@ -338,7 +379,7 @@ export function AssetsPage() {
         size="lg"
         scrollUp={scrollUp}
       >
-        <EditItemModal
+        <EditAssetModal
           initialData={editingAsset}
           isLoading={isLoading}
           setIsLoading={setIsLoading}

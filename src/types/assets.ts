@@ -1,4 +1,5 @@
 import type { EmployeesFields } from './employees';
+import type { FilesFields } from './files';
 import type { InventoryLogs } from './inventoryLogs';
 
 export interface AssetsFields {
@@ -30,12 +31,13 @@ export interface AssetsFields {
   deployedById?: number | null;
   deployedBy?: EmployeesFields | null;
   warrantyExpiry: Date | null;
-  description: string | null;
-  remarks: string | null;
+  inventoryLogs: InventoryLogs;
+  files: FilesFields;
   createdAt: Date;
   updatedAt: Date;
   updatedBy: string;
-  inventoryLogs: InventoryLogs;
+  description: string | null;
+  remarks: string | null;
 }
 
 export type AssetFormData = Omit<
